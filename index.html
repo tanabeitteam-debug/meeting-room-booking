@@ -198,54 +198,28 @@ textarea.f{height:4.75rem;padding-top:0.75rem;resize:none;line-height:1.5}
 @keyframes sp{to{transform:rotate(360deg)}}
 .loading{padding:3.75rem 1.25rem;text-align:center;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
-/* ตารางห้อง (board) + หน้าจอคอม */
-.side,.dk,.dkf,.lart{display:none}
+/* หน้าจอคอม + ตารางห้อง + ตัวดู 3D */
+.side,.dk,.dkf{display:none}
 .lnote{font-size:0.8125rem!important}
 .toast.center{left:50%!important}
-.board{background:#fff;border-radius:1.5rem;padding:1.25rem 0 0.625rem;box-shadow:0 1px 0 rgba(27,24,48,.04),0 1.5rem 3rem -1.875rem rgba(40,28,110,.38)}
-.board-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:0 1.875rem 0.625rem}
-.board-head h2{font-size:1.25rem;font-weight:600}
-.board-head span{font-size:0.8125rem;color:var(--muted)}
-.tline{--lab:18.5rem;--pr:2.125rem;--th:5.25rem;--rowh:clamp(4.125rem,calc((100vh - 20.875rem)/var(--n,5)),6.75rem)}
-.tline.cal{--th:4.5rem;--rowh:clamp(4.125rem,calc((100vh - 26.625rem)/var(--n,5)),5.75rem)}
-.tl-hours{position:relative;height:3.375rem;margin-left:var(--lab);margin-right:var(--pr);font-variant-numeric:tabular-nums}
-.tl-hours span{position:absolute;bottom:0.5625rem;transform:translateX(-50%);font-size:0.78125rem;color:var(--muted);white-space:nowrap}
-.tl-nowlab{position:absolute;top:2px;transform:translateX(-50%);background:#C92F36;color:#fff;font-size:0.75rem;font-weight:600;line-height:1;padding:0.3125rem 0.5rem;border-radius:62.4375rem;z-index:2;white-space:nowrap}
-.tl-nowlab::after{content:'';position:absolute;left:50%;top:100%;width:2px;margin-left:-1px;height:2rem;background:#C92F36}
-.tl-row{display:flex;align-items:stretch;height:var(--rowh);padding-right:var(--pr);box-shadow:inset 0 1px 0 var(--line)}
-.tl-room{width:var(--lab);flex-shrink:0;display:flex;align-items:center;gap:0.875rem;padding:0.3125rem 0.75rem 0.3125rem 1.875rem;background:none;border:none;text-align:left;cursor:pointer;color:var(--ink);min-width:0}
-.tl-thumb{position:relative;height:100%;max-height:var(--th);aspect-ratio:5/4;border-radius:0.875rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
-.tl-thumb::after{content:'ดูห้อง';position:absolute;left:0.375rem;bottom:0.375rem;background:#fff;color:var(--primary);font-size:0.6875rem;font-weight:600;line-height:1;padding:0.25rem 0.4375rem;border-radius:62.4375rem;opacity:0;transition:opacity .15s;box-shadow:0 2px 0.375rem rgba(27,24,48,.15)}
-.tl-room:hover .tl-thumb::after,.tl-room:focus-visible .tl-thumb::after{opacity:1}
-.tl-thumb img{width:100%;height:100%;object-fit:contain;transition:transform .2s ease}
-.tl-room:hover .tl-thumb img,.tl-room:focus-visible .tl-thumb img{transform:scale(1.14)}
-.tl-room:focus-visible{outline:2px solid var(--primary);outline-offset:-0.25rem;border-radius:1rem}
-.tl-meta{display:flex;flex-direction:column;gap:0.1875rem;min-width:0}
-.tl-meta b.long{font-size:0.84375rem}
-.tl-meta b{font-family:var(--display);font-size:0.96875rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
-.tl-room:hover .tl-meta b{color:var(--primary)}
-.st{display:flex;align-items:center;gap:0.375rem;font-size:0.78125rem;font-weight:500;white-space:nowrap}
-.st i{width:0.5rem;height:0.5rem;border-radius:50%;flex-shrink:0}
-.st.free{color:var(--free)}.st.free i{background:#13A67A}
-.st.busy{color:var(--busy)}.st.busy i{background:#F08A24}
-.st.some{color:var(--muted)}.st.some i{background:#B9B5CC}
-.tl-track{position:relative;flex:1;min-width:0}
+.tcard{background:#fff;border-radius:1.25rem;padding:1.125rem 1.5rem 1rem}
+.tline{display:flex;flex-direction:column;gap:0.5rem}
+.tl-hours{position:relative;height:1.25rem;margin-left:11.75rem}
+.tl-hours span{position:absolute;transform:translateX(-50%);font-size:0.8125rem;color:var(--muted);white-space:nowrap}
+.tl-row{display:flex;align-items:center;gap:1rem}
+.tl-room{width:10.75rem;flex-shrink:0;display:flex;align-items:center;gap:0.5rem;background:none;border:none;font-weight:600;font-size:0.9375rem;line-height:1.3;text-align:left;cursor:pointer;padding:0.25rem 0;color:var(--ink)}
+.tl-room:hover{color:var(--primary)}
+.tl-room:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:0.5rem}
+.tl-track{position:relative;flex:1;min-width:0;height:3.25rem;border-radius:0.75rem;background:var(--ground);overflow:hidden}
 .tl-track.can{cursor:pointer}
-.tl-track .grid{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
-.tl-track .grid.half{background:none;border-left:1px dashed #EDEAF5}
-.tl-past{position:absolute;top:0;bottom:0;left:0;background-color:rgba(245,244,250,.78);background-image:repeating-linear-gradient(135deg,rgba(27,24,48,.055) 0 1px,transparent 1px 0.5rem);pointer-events:none}
-.tl-bar{position:absolute;top:clamp(0.5rem,14%,1rem);bottom:clamp(0.5rem,14%,1rem);border-radius:0.75rem;background:var(--c);color:#fff;overflow:hidden;cursor:default;z-index:1;container-type:size;box-shadow:0 0.625rem 1.125rem -0.625rem var(--c),inset 0 1px 0 rgba(255,255,255,.3)}
-.tl-in{height:100%;padding:0 0.625rem;display:flex;flex-direction:column;justify-content:center;gap:1px;white-space:nowrap;min-width:0}
-.tl-in b{font-size:0.8125rem;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
-.tl-in b i{font-style:normal}
-.tl-in span{font-size:0.75rem;line-height:1.45;opacity:.94;overflow:hidden;text-overflow:ellipsis}
-@container (max-width:6.125rem){.tl-in{padding:0 0.5rem}.tl-in b i{display:block}}
-@container (max-width:6.125rem) and (max-height:3.4375rem){.tl-in span{display:none}}
-@container (max-width:3.25rem){.tl-in{padding:0 2px;align-items:center}.tl-in b{font-size:0.71875rem}.tl-in b i+i,.tl-in span{display:none}}
-.tl-bar.past{opacity:.5;box-shadow:none}
-.tl-bar.mine{cursor:pointer;box-shadow:0 0.625rem 1.125rem -0.625rem var(--c),inset 0 0 0 2px rgba(255,255,255,.8)}
-.tl-now{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#C92F36;z-index:2;pointer-events:none}
-.tl-ghost{position:absolute;top:clamp(0.5rem,14%,1rem);bottom:clamp(0.5rem,14%,1rem);border-radius:0.75rem;border:2px dashed var(--primary);background:rgba(82,52,214,.07);color:var(--primary);font-size:0.78125rem;font-weight:600;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;pointer-events:none;z-index:1}
+.tl-track .grid{position:absolute;top:0;bottom:0;width:1px;background:#E2DFEE}
+.tl-past{position:absolute;top:0;bottom:0;left:0;background:rgba(27,24,48,.035);pointer-events:none}
+.tl-bar{position:absolute;top:0.375rem;bottom:0.375rem;border-radius:0.5rem;background:var(--c);color:#fff;font-size:0.8125rem;font-weight:600;padding:0 0.625rem;display:flex;align-items:center;white-space:nowrap;overflow:hidden;z-index:1;cursor:default}
+.tl-bar.past{opacity:.45}
+.tl-bar.mine{cursor:pointer}
+.tl-now{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#E5484D;z-index:2;pointer-events:none}
+.tl-ghost{position:absolute;top:0.375rem;bottom:0.375rem;border-radius:0.5rem;border:2px dashed var(--primary);background:rgba(82,52,214,.07);color:var(--primary);font-size:0.78125rem;font-weight:600;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;pointer-events:none;z-index:1}
+.tl-hint{font-size:0.8125rem;color:var(--muted);margin-top:0.25rem}
 .tip{position:fixed;z-index:30;background:var(--ink);color:#fff;border-radius:0.875rem;padding:0.625rem 0.875rem;display:flex;flex-direction:column;gap:2px;font-size:0.8125rem;line-height:1.5;max-width:18.75rem;box-shadow:0 0.875rem 1.875rem rgba(27,24,48,.3);pointer-events:none}
 .tip b{font-size:0.875rem;font-weight:600}
 .tip .t2{color:#CFCBE6}
@@ -262,22 +236,26 @@ textarea.f{height:4.75rem;padding-top:0.75rem;resize:none;line-height:1.5}
 .suser .linkbtn{text-align:left;padding:0.375rem 0 0;font-size:0.8125rem}
 .roomscreen{background:#fff}
 .ph img{object-fit:cover!important}
+.rimg{position:relative}
 .rimg.ph{padding:0}
+.rimg .chip{position:absolute;top:0.625rem;right:0.625rem;box-shadow:0 2px 0.5rem rgba(27,24,48,.12)}
+.rimg .chip.free{background:#E3F6EE}
+.b3d{position:absolute;left:0.625rem;bottom:0.625rem;display:flex;align-items:center;gap:0.25rem;background:rgba(255,255,255,.94);color:var(--primary);font-size:0.75rem;font-weight:700;line-height:1;padding:0.3125rem 0.5rem;border-radius:62rem;box-shadow:0 2px 0.5rem rgba(27,24,48,.15)}
 .pimg.ph,.mini.ph,.ti.ph{overflow:hidden}
 .pimg.ph img,.mini.ph img{width:100%!important;height:100%!important}
 .thead .ti.ph{border-radius:0.875rem}
-.vph{position:absolute;inset:0;touch-action:pan-y}
-.vph img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none}
-.varrow{position:absolute;top:50%;transform:translateY(-50%);width:2.75rem;height:2.75rem;border-radius:50%;border:none;background:rgba(255,255,255,.92);box-shadow:0 0.25rem 0.75rem rgba(27,24,48,.2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.viewer .vimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.viewer canvas{position:absolute;inset:0;opacity:0;transition:opacity .35s ease;outline:none}
+.viewer.live canvas{opacity:1}
+.viewer canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--primary)}
+.viewer .hint{bottom:4.375rem;z-index:3}
+.varrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:2.75rem;height:2.75rem;border-radius:50%;border:none;background:rgba(255,255,255,.92);box-shadow:0 0.25rem 0.75rem rgba(27,24,48,.2);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .varrow.prev{left:0.875rem}.varrow.next{right:0.875rem}.varrow.next svg{transform:scaleX(-1)}
-.vdots{position:absolute;left:50%;bottom:2.375rem;transform:translateX(-50%);display:flex;gap:0.4375rem;padding:0.4375rem 0.625rem;border-radius:62rem;background:rgba(27,24,48,.5)}
+.vdots{position:absolute;left:50%;bottom:2.375rem;transform:translateX(-50%);z-index:3;display:flex;gap:0.4375rem;padding:0.4375rem 0.625rem;border-radius:62rem;background:rgba(27,24,48,.5)}
 .vdots button{width:0.5rem;height:0.5rem;border-radius:50%;border:none;padding:0;background:rgba(255,255,255,.55);cursor:pointer}
 .vdots button.on{background:#fff}
-.vseg{display:flex;background:#fff;border-radius:62rem;padding:0.1875rem;box-shadow:0 0.25rem 0.75rem rgba(27,24,48,.14)}
-.vseg button{border:none;background:none;height:2.125rem;padding:0 0.875rem;border-radius:62rem;font-size:0.875rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
-.vseg button.on{background:var(--primary);color:#fff}
-.vseg button:focus-visible,.varrow:focus-visible,.vdots button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.lroom{margin:0}
+.varrow:focus-visible,.vdots button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.vtop{z-index:3}
 @media (min-width:1024px){
   html,body{background:var(--ground)}
   #app{max-width:none;box-shadow:none;background:var(--ground)}
@@ -286,24 +264,22 @@ textarea.f{height:4.75rem;padding-top:0.75rem;resize:none;line-height:1.5}
   .screen{margin-left:15.5rem;padding-bottom:3rem;min-height:100vh}
   .nav,.fab{display:none!important}
   .wrap{max-width:77.5rem;margin:0 auto;padding:0 2.25rem}
-  .wrap.wide{max-width:95rem}
-  .dhead{align-items:flex-end;justify-content:space-between;gap:1.5rem;padding:1.75rem 0 1.25rem}
-  .dh-date{font-size:0.875rem;font-weight:500;color:var(--muted)}
-  .dhead h1{font-size:2.125rem;font-weight:700;line-height:1.3;margin-top:2px}
-  .dhead h1 small{font-family:'IBM Plex Sans Thai',system-ui,sans-serif;font-size:1rem;font-weight:500;color:var(--muted);margin-left:0.625rem}
-  .dh-r{display:flex;align-items:center;gap:1rem;padding-bottom:0.375rem}
-  .dh-clock{font-size:0.875rem;color:var(--muted);white-space:nowrap}
-  .dh-clock b{font-family:var(--display);font-size:1.375rem;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
-  .btn.sm{height:2.75rem;border-radius:0.875rem;font-size:0.9375rem;padding:0 1rem}
+  .hero{border-radius:1.5rem;margin-top:1.75rem;padding:1.5rem 1.75rem 1.625rem}
+  .herobook{background:#fff;color:var(--primary);height:3rem;font-size:0.9375rem;border-radius:0.875rem;padding:0 1.25rem}
   .sec{padding:1.625rem 0 0.75rem}
   .list{padding:0}
   .todaygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(18.75rem,1fr));gap:0.75rem}
+  .carousel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding:2px 0 0.25rem;gap:1rem}
+  .rcard{flex:none;transition:transform .15s}
+  .rcard:hover{transform:translateY(-3px)}
+  .rimg{height:auto;aspect-ratio:4/3}
+  .rrow{flex-wrap:wrap;row-gap:0.25rem}
   .appbar{background:transparent;position:static;height:auto;padding:1.75rem 2.25rem 0.25rem;max-width:77.5rem;margin:0 auto}
-  .appbar.wide{max-width:95rem}
   .appbar h1{font-size:1.5rem;font-weight:700;padding-left:0!important}
   .roomscreen{background:var(--ground)}
   .roomgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.5rem;padding:1.75rem 2.25rem;max-width:82.5rem;margin:0 auto;align-items:start}
-  .viewer{height:min(38.75rem,calc(100vh - 3.5rem));border-radius:1.5rem;position:sticky;top:1.75rem}
+  .viewer{height:auto;aspect-ratio:4/3;max-height:calc(100vh - 3.5rem);border-radius:1.5rem;position:sticky;top:1.75rem}
+  .viewer .hint{bottom:3.125rem}
   .vdots{bottom:1.125rem}
   .sheet{margin-top:0;border-radius:1.5rem;min-height:0;padding:1.75rem}
   .bar.fixw{position:static;left:auto;transform:none;width:auto;max-width:none;box-shadow:none;background:transparent;padding:0.375rem 0 0}
@@ -315,37 +291,20 @@ textarea.f{height:4.75rem;padding-top:0.75rem;resize:none;line-height:1.5}
   .donewrap .bar.fixw{padding:1.125rem 1.25rem 0}
   .days{padding:0.25rem 0 0.5rem;background:transparent;display:grid;grid-template-columns:repeat(21,minmax(0,1fr));gap:0.375rem;overflow:visible}
   .day{width:auto;height:4rem;border-radius:0.875rem}
-  .day b{font-size:1.0625rem}
+  .calgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:1rem}
   .minegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem}
-  .loginpage{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(26.875rem,.8fr);min-height:100vh;background:#fff}
-  .lart{display:flex;flex-direction:column;gap:clamp(0.875rem,3vh,1.5rem);background:#2B1B8F;color:#fff;padding:clamp(1.75rem,6vh,3.25rem) 3.75rem clamp(1.625rem,5vh,3rem);overflow:hidden;height:100vh;position:sticky;top:0}
-  .lhead{margin:0;font-family:var(--display);font-size:clamp(1.75rem,min(3vw,5.4vh),2.625rem);font-weight:600;line-height:1.35}
-  .lsub{margin:0.5rem 0 0;font-size:1rem;color:#CFC8F7}
-  .lstage{flex:1;min-height:0;max-height:37.5rem;margin:auto 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));row-gap:0.75rem}
-  .lroom{grid-column:span 2;display:flex;flex-direction:column;align-items:center;min-height:0;font-size:0.8125rem;font-weight:500;color:#DCD5FF}
-  .lroom img{flex:1;min-height:0;width:100%;max-width:15.625rem;object-fit:contain;filter:drop-shadow(0 1.125rem 1rem rgba(12,4,64,.5))}
-  .lsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;counter-reset:st}
-  .lsteps li{counter-increment:st;display:flex;gap:0.75rem;align-items:flex-start;font-size:0.875rem;line-height:1.55;color:#E7E2FF}
-  .lsteps li::before{content:counter(st);flex-shrink:0;width:1.75rem;height:1.75rem;border-radius:50%;background:#fff;color:#2B1B8F;font-family:var(--display);font-weight:600;font-size:0.875rem;display:flex;align-items:center;justify-content:center}
-  .login{min-height:100vh;align-items:center;padding:3rem}
-  .login>*{width:100%;max-width:23.75rem}
+  .login{max-width:28.75rem;min-height:auto;margin:8vh auto;border-radius:1.75rem;box-shadow:0 1.25rem 3.125rem rgba(40,28,110,.10)}
   .modal{align-items:center}
   .modal .box{border-radius:1.5rem;max-width:28.75rem}
-  .toast{left:calc(50% + 7.75rem);top:auto;bottom:1.75rem}
+  .toast{left:calc(50% + 7.75rem)}
+}
+@media (min-width:1280px){
+  .carousel{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
 @media (min-width:1024px) and (max-width:1279px){
-  .tline{--lab:14.25rem;--th:3.375rem;--pr:1.625rem}
   .tl-hours .alt{display:none}
-  .tl-room{padding-left:1.375rem;gap:0.625rem}
-  .board-head{padding:0 1.375rem 0.625rem}
-  .tl-meta b{font-size:0.90625rem}
   .days{gap:0.25rem}
   .day b{font-size:0.9375rem}.day small{font-size:0.6875rem}
-}
-@media (min-width:1024px) and (prefers-reduced-motion:no-preference){
-  .lroom{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
-  .lroom:nth-child(2){animation-delay:.06s}.lroom:nth-child(3){animation-delay:.12s}.lroom:nth-child(4){animation-delay:.18s}.lroom:nth-child(5){animation-delay:.24s}.lroom:nth-child(6){animation-delay:.3s}
-  @keyframes rise{from{opacity:0;transform:translateY(1.375rem)}to{opacity:1;transform:none}}
 }
 
 </style>
@@ -359,18 +318,18 @@ textarea.f{height:4.75rem;padding-top:0.75rem;resize:none;line-height:1.5}
 /* ====================== ตั้งค่า ====================== */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzTaGyGR-uBFKKe3uzu3ADbX2mGXKu8N5ATZYLObmGfdo7VsqENEaUbDg_OLXJHuK7J/exec';
 
-var ROOM_META = {   // photos = จำนวนรูปจริง (ไฟล์ photo-<slug>-1..n.jpg, รูปย่อ thumb-<slug>.jpg)
-  'Conference 1': { color: '#6D4AFF', tint: '#EEEAFE', slug: 'conference-1', photos: 4 },
-  'Conference 2': { color: '#2F6FED', tint: '#E6EEFC', slug: 'conference-2', photos: 4 },
-  'Meeting Room': { color: '#0E9384', tint: '#E1F3F0', slug: 'meeting-room', photos: 2 },
-  'Guest 1': { color: '#D98A1F', tint: '#FBF0DD', slug: 'guest-1', photos: 4 },
-  'Guest 2': { color: '#3F8F5A', tint: '#E4F1E8', slug: 'guest-2', photos: 3 },
-  'New Production Meeting Room': { color: '#C2337B', tint: '#FAE6F0', slug: 'new-production', photos: 1 }
+var ROOM_META = {   // cams = รูปสำหรับ 3D: [กว้าง, สูง, จุดศูนย์กลางภาพ x, y, ความยาวโฟกัส] (ไฟล์ room-<slug>-1..n.jpg, รูปการ์ด card-<slug>.jpg)
+  'Conference 1': { color: '#6D4AFF', tint: '#EEEAFE', slug: 'conference-1', cams: [[1600,1200,778,266,638],[1200,1600,615,254,636,0.3],[1600,1200,810,517,624],[1600,1200,595,306,747]] },
+  'Conference 2': { color: '#2F6FED', tint: '#E6EEFC', slug: 'conference-2', cams: [[1600,1200,818,259,636],[1600,1200,798,369,626],[1600,1200,797,232,632],[1200,1600,600,800,576,0.3]] },
+  'Meeting Room': { color: '#0E9384', tint: '#E1F3F0', slug: 'meeting-room', cams: [[1200,1600,574,266,638,0.3],[1200,1600,551,292,640,0.28]] },
+  'Guest 1': { color: '#D98A1F', tint: '#FBF0DD', slug: 'guest-1', cams: [[1600,1200,749,323,643],[1600,1200,809,241,634],[1600,1200,772,479,629],[1600,1200,775,504,613]] },
+  'Guest 2': { color: '#3F8F5A', tint: '#E4F1E8', slug: 'guest-2', cams: [[1600,1200,795,296,632],[1200,1600,552,345,642,0.36],[1200,1600,749,1000,720,0.4]] },
+  'New Production Meeting Room': { color: '#C2337B', tint: '#FAE6F0', slug: 'new-production', cams: [[1600,900,800,450,992]] }
 };
 function meta(name) { return ROOM_META[name] || { color: '#5234D6', tint: '#EEEAFE', slug: '' }; }
 function roomImg(name) { var m = meta(name); return m.slug ? m.slug + '.svg' : 'icon-192.png'; }   // ภาพวาด 3D
-function hasPhoto(name) { var m = meta(name); return !!(m.slug && m.photos); }
-function roomThumb(name) { return hasPhoto(name) ? 'thumb-' + meta(name).slug + '.jpg' : roomImg(name); }   // รูปจริง (ถ้ามี)
+function hasPhoto(name) { var m = meta(name); return !!(m.slug && m.cams && m.cams.length); }
+function roomThumb(name) { return hasPhoto(name) ? 'card-' + meta(name).slug + '.jpg' : roomImg(name); }   // รูปจริง (ถ้ามี)
 function ph(name) { return hasPhoto(name) ? ' ph' : ''; }
 
 /* ====================== วันเวลา (เวลาไทย) ====================== */
@@ -461,7 +420,7 @@ function roomStatus(name, now) {
 function go(h) { if (location.hash === h) route(); else location.hash = h; }
 window.addEventListener('hashchange', route);
 function route() {
-  stop3d();
+  stopPano();
   var h = location.hash || '#/';
   if (!S.code) { if (h !== '#/login') { location.hash = '#/login'; return; } return viewLogin(); }
   if (h === '#/login') { location.hash = '#/'; return; }
@@ -534,39 +493,27 @@ function side(on) {
 }
 var TL0 = 7 * 60, TL1 = 20 * 60;
 function pct(m) { return (m - TL0) / (TL1 - TL0) * 100; }
-function timeline(d, now, cls) {
+function timeline(d, now) {
   var hours = '', grid = '';
-  var today = dateOf(now), nowM = d === today ? toMin(hm(now)) : -1, nowIn = nowM >= TL0 && nowM <= TL1;
   for (var h = 7; h <= 20; h++) {
-    if (!nowIn || Math.abs(h * 60 - nowM) > 16) hours += '<span' + (h % 2 ? '' : ' class="alt"') + ' style="left:' + pct(h * 60) + '%">' + pad(h) + ':00</span>';
-    grid += '<i class="grid" style="left:' + pct(h * 60) + '%"></i>';
-    if (h < 20) grid += '<i class="grid half" style="left:' + pct(h * 60 + 30) + '%"></i>';
+    hours += '<span' + (h % 2 ? ' class="alt"' : '') + ' style="left:' + pct(h * 60) + '%">' + pad(h) + ':00</span>';
+    if (h > 7 && h < 20) grid += '<i class="grid" style="left:' + pct(h * 60) + '%"></i>';
   }
-  if (nowIn) hours += '<b class="tl-nowlab" style="left:' + pct(nowM) + '%">' + hm(now) + '</b>';
+  var today = dateOf(now), nowM = d === today ? toMin(hm(now)) : -1, nowIn = nowM >= TL0 && nowM <= TL1;
   var shadeTo = d < today ? TL1 : (d === today ? Math.min(Math.max(nowM, TL0), TL1) : TL0);
   var shade = shadeTo > TL0 ? '<i class="tl-past" style="width:' + pct(shadeTo) + '%"></i>' : '';
   var nl = nowIn ? '<span class="tl-now" style="left:' + pct(nowM) + '%"></span>' : '';
   var rows = S.rooms.map(function (r) {
-    var m = meta(r.name), bars = '', n = 0;
-    S.bookings.filter(function (b) { return b.room === r.name && dateOf(b.start) <= d && dateOf(b.end) >= d; })
-      .sort(function (a, b) { return a.start < b.start ? -1 : 1; }).forEach(function (b) {
-        n++;
-        var s = dateOf(b.start) < d ? 0 : toMin(hm(b.start)), e = dateOf(b.end) > d ? 1440 : toMin(hm(b.end));
-        var a = Math.max(s, TL0), z = Math.min(e, TL1); if (z <= a) return;
-        bars += '<span class="tl-bar' + (b.end <= now ? ' past' : '') + (b.mine ? ' mine' : '') + '" data-id="' + esc(b.id) + '" style="left:' + pct(a) + '%;width:' + (pct(z) - pct(a)) + '%;--c:' + m.color + '">' +
-          '<span class="tl-in"><b><i>' + hm(b.start) + '</i><i>–' + hm(b.end) + '</i></b><span>' + esc(b.name) + (b.objective ? ' · ' + esc(b.objective) : '') + '</span></span></span>';
-      });
-    var sub;
-    if (d === today) {
-      var st = roomStatus(r.name, now);
-      sub = st.busy ? '<span class="st busy"><i></i>' + (dateOf(st.until) === d ? 'ใช้อยู่ถึง ' + hm(st.until) + ' น.' : 'ใช้อยู่ทั้งวัน') + '</span>'
-        : '<span class="st free"><i></i>' + (st.next ? 'ว่างถึง ' + hm(st.next.start) + ' น.' : (n ? 'ว่างตอนนี้' : 'ว่างทั้งวัน')) + '</span>';
-    } else sub = n ? '<span class="st some"><i></i>จองแล้ว ' + n + ' รายการ</span>' : '<span class="st free"><i></i>ว่างทั้งวัน</span>';
-    return '<div class="tl-row"><button class="tl-room" onclick="go(\'#/room/' + encodeURIComponent(r.name) + '\')" title="ดูรูปห้อง ' + esc(r.name) + '">' +
-      '<span class="tl-thumb' + ph(r.name) + '" style="background:' + m.tint + '"><img src="' + roomThumb(r.name) + '" alt=""></span><span class="tl-meta"><b' + (r.name.length > 18 ? ' class="long"' : '') + '>' + esc(r.name) + '</b>' + sub + '</span></button>' +
+    var m = meta(r.name), bars = '';
+    S.bookings.filter(function (b) { return b.room === r.name && dateOf(b.start) <= d && dateOf(b.end) >= d; }).forEach(function (b) {
+      var s = dateOf(b.start) < d ? 0 : toMin(hm(b.start)), e = dateOf(b.end) > d ? 1440 : toMin(hm(b.end));
+      var a = Math.max(s, TL0), z = Math.min(e, TL1); if (z <= a) return;
+      bars += '<span class="tl-bar' + (b.end <= now ? ' past' : '') + (b.mine ? ' mine' : '') + '" data-id="' + esc(b.id) + '" style="left:' + pct(a) + '%;width:' + (pct(z) - pct(a)) + '%;--c:' + m.color + '">' + hm(b.start) + ' ' + esc(b.name) + '</span>';
+    });
+    return '<div class="tl-row"><button class="tl-room" onclick="go(\'#/room/' + encodeURIComponent(r.name) + '\')"><span class="sq" style="background:' + m.color + '"></span>' + esc(r.name) + '</button>' +
       '<div class="tl-track" data-room="' + esc(r.name) + '" data-date="' + d + '">' + grid + shade + bars + nl + '</div></div>';
   }).join('');
-  return '<div class="tline' + (cls ? ' ' + cls : '') + '" style="--n:' + Math.max(S.rooms.length, 1) + '"><div class="tl-hours">' + hours + '</div>' + rows + '</div>';
+  return '<div class="tline"><div class="tl-hours">' + hours + '</div>' + rows + '<div class="tl-hint">คลิกช่องว่างเพื่อจองห้องนั้นในเวลานั้น · เส้นสีแดง = เวลาตอนนี้</div></div>';
 }
 // ช่องเวลา (ทีละ 30 นาที) ตรงตำแหน่งเมาส์ ถ้าจองได้: ไม่ผ่านไปแล้ว ไม่ทับการจองอื่น และไม่ยาวเลยการจองถัดไป
 function slotAt(tr, clientX) {
@@ -646,16 +593,13 @@ function bookingItem(b, now, showRoom) {
 
 /* ====================== login ====================== */
 function viewLogin() {
-  el('app').innerHTML = '<div class="loginpage"><section class="lart"><div><p class="lhead">ห้องไหนว่าง<br>ดูแล้วจองได้เลย</p><p class="lsub">ระบบจองห้องประชุม TANABE</p></div>' +
-    '<div class="lstage">' + Object.keys(ROOM_META).map(function (n) { return '<figure class="lroom"><img src="' + roomImg(n) + '" alt=""><figcaption>' + esc(n) + '</figcaption></figure>'; }).join('') + '</div>' +
-    '<ol class="lsteps"><li>ใส่รหัสพนักงานของคุณ</li><li>เลือกห้อง วัน และเวลาที่ต้องการ</li><li>กดยืนยัน ฝ่ายบุคคลจะได้รับป้ายหน้าห้องทางอีเมลเอง</li></ol></section>' +
-    '<main class="login"><img src="logo.png" alt="TANABE"><h1>จองห้องประชุม</h1>' +
+  el('app').innerHTML = '<main class="login"><img src="logo.png" alt="TANABE"><h1>จองห้องประชุม</h1>' +
     '<p>ใส่รหัสพนักงานของคุณเพื่อเริ่มใช้งาน</p>' +
     '<label class="lbl" for="code" style="text-align:center">รหัสพนักงาน</label>' +
     '<input id="code" class="f codein" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="เช่น 0123">' +
     '<div id="lerr" class="err" role="alert" style="text-align:center"></div>' +
     '<button id="lgo" class="btn primary">เข้าใช้งาน</button>' +
-    '<p class="lnote">ต้องใส่รหัสทุกครั้งที่เปิดหน้านี้ ระบบไม่จำรหัสไว้ในเครื่อง<br>การจองจะบันทึกเป็นชื่อของเจ้าของรหัส</p></main></div>';
+    '<p class="lnote">ต้องใส่รหัสทุกครั้งที่เปิดหน้านี้ การจองจะบันทึกเป็นชื่อของเจ้าของรหัส</p></main>';
   var inp = el('code');
   function submit() {
     var c = inp.value.trim();
@@ -683,21 +627,19 @@ function viewHome() {
     var chip = x.s.busy ? '<span class="chip busy">ใช้งานอยู่</span>' : '<span class="chip free">ว่าง</span>';
     var sub = x.s.busy ? 'ถึง ' + hm(x.s.until) + ' น. · ' + esc(x.s.cur.name) : (x.s.next ? 'จองถัดไป ' + hm(x.s.next.start) + ' น.' : 'ว่างทั้งวัน');
     return '<button class="rcard" onclick="go(\'#/room/' + encodeURIComponent(x.r.name) + '\')" aria-label="ห้อง ' + esc(x.r.name) + '">' +
-      '<div class="rimg' + ph(x.r.name) + '" style="background:' + m.tint + '"><img src="' + roomThumb(x.r.name) + '" alt=""></div>' +
-      '<div class="rbody"><div class="rrow"><span class="rname">' + esc(x.r.name) + '</span>' + chip + '</div><span class="sub">' + sub + '</span></div></button>';
+      '<div class="rimg' + ph(x.r.name) + '" style="background:' + m.tint + '"><img src="' + roomThumb(x.r.name) + '" alt="" loading="lazy">' + (hasPhoto(x.r.name) ? '<span class="b3d">' + IC.rotate + '3D</span>' : '') + chip + '</div>' +
+      '<div class="rbody"><span class="rname">' + esc(x.r.name) + '</span><span class="sub">' + sub + '</span></div></button>';
   }).join('');
-  var head = free === S.rooms.length ? 'ตอนนี้ว่างทุกห้อง' : (free ? 'ตอนนี้ว่าง ' + free + ' ห้อง' : 'ตอนนี้ทุกห้องมีคนใช้อยู่');
-  el('app').innerHTML = '<div class="screen"><div class="wrap wide">' +
-    '<header class="hero mob"><div class="hero-top"><div class="mark">' + IC.cube + '</div><div class="hero-title"><b>จองห้องประชุม</b><span>' + shortDate(today) + ' · ' + hm(now) + ' น.</span></div>' +
-    '<button class="iconbtn js-refresh" aria-label="รีเฟรช">' + IC.refresh + '</button><button class="iconbtn" aria-label="ออกจากระบบ" onclick="logout()">' + IC.logout + '</button></div>' +
+  el('app').innerHTML = '<div class="screen"><div class="wrap">' +
+    '<header class="hero"><div class="hero-top"><div class="mark">' + IC.cube + '</div><div class="hero-title"><b>จองห้องประชุม</b><span>' + shortDate(today) + ' · ' + hm(now) + ' น.</span></div>' +
+    '<button class="btn herobook dkf" onclick="go(\'#/book\')">จองห้องประชุม ' + IC.arrow.replace(/#fff/g, '#5234D6') + '</button>' +
+    '<button class="iconbtn js-refresh" aria-label="อัปเดตข้อมูล">' + IC.refresh + '</button><button class="iconbtn mob" aria-label="ออกจากระบบ" onclick="logout()">' + IC.logout + '</button></div>' +
     '<div class="big"><b>' + (free ? 'ว่างอยู่ ' + free + ' ห้อง' : 'ทุกห้องใช้งานอยู่') + '</b><span>จาก ' + S.rooms.length + ' ห้อง</span></div>' +
     '<div class="pills"><span class="pill"><span class="dot" style="background:#5EE0B5"></span>ว่าง ' + free + '</span><span class="pill"><span class="dot" style="background:#FFB067"></span>ใช้งานอยู่ ' + (S.rooms.length - free) + '</span>' +
     '<span class="pill" style="background:transparent;padding-left:0.25rem">' + esc(S.me ? S.me.name : '') + '</span></div></header>' +
-    '<header class="dhead dkf"><div><div class="dh-date">' + longDate(today) + '</div><h1>' + head + (free && free < S.rooms.length ? '<small>จาก ' + S.rooms.length + ' ห้อง</small>' : '') + '</h1></div>' +
-    '<div class="dh-r"><span class="dh-clock"><b>' + hm(now) + '</b> น.</span><button class="btn ghost sm js-refresh">' + IC.refresh2 + 'อัปเดต</button></div></header>' +
-    '<section class="board dk" aria-label="ตารางห้องวันนี้"><div class="board-head"><h2>ตารางห้องวันนี้</h2><span>คลิกช่องว่างเพื่อจองเวลานั้น คลิกรูปห้องเพื่อดูรูปจริงและแบบ 3D</span></div>' + timeline(today, now) + '</section>' +
-    '<div class="mob"><div class="sec"><h1 style="font-size:1.125rem;font-weight:600">ห้องประชุม</h1><span class="muted">เลื่อนดูทั้ง ' + S.rooms.length + ' ห้อง →</span></div>' +
-    '<div class="carousel">' + cards + '</div></div>' +
+    '<div class="sec"><h1 style="font-size:1.125rem;font-weight:600">ห้องประชุม</h1><span class="muted mob">เลื่อนดูทั้ง ' + S.rooms.length + ' ห้อง →</span><span class="muted dk">คลิกห้องเพื่อดูห้องแบบ 3D</span></div>' +
+    '<div class="carousel">' + cards + '</div>' +
+    '<section class="dk"><div class="sec"><h2>ตารางห้องวันนี้</h2><span class="muted">07:00–20:00 น.</span></div><div class="tcard">' + timeline(today, now) + '</div></section>' +
     '<section><div class="sec"><h2>การจองวันนี้</h2><button class="linkbtn" onclick="go(\'#/calendar\')">ดูปฏิทิน</button></div>' +
     '<div class="list todaygrid">' + (todays.length ? todays.map(function (b) { return bookingItem(b, now, true); }).join('') : '<div class="empty">วันนี้ยังไม่มีการจองห้อง</div>') + '</div></section></div>' +
     '<button class="fab fixw" onclick="go(\'#/book\')">' + IC.plus + 'จองห้อง</button>' + nav('home') + '</div>';
@@ -714,8 +656,8 @@ function viewRoom(name) {
   var room = S.rooms.filter(function (r) { return r.name === name; })[0];
   if (!room) return go('#/');
   var m = meta(name), now = nowStr(), today = dateOf(now), s = roomStatus(name, now);
-  var nph = hasPhoto(name) ? m.photos : 0, dots = '';
-  for (var di = 1; di <= nph; di++) dots += '<button data-i="' + di + '" aria-label="รูปที่ ' + di + '"></button>';
+  var nph = hasPhoto(name) ? m.cams.length : 0, dots = '';
+  for (var di = 1; di <= nph; di++) dots += '<button data-i="' + di + '" aria-label="มุมที่ ' + di + '"></button>';
   var mine = S.bookings.filter(function (b) { return b.room === name; });
   var todayList = mine.filter(function (b) { return dateOf(b.start) <= today && dateOf(b.end) >= today; });
   var upcoming = mine.filter(function (b) { return dateOf(b.start) > today && dateOf(b.start) <= addDays(today, 7); });
@@ -725,13 +667,11 @@ function viewRoom(name) {
   }).join('') : '<div class="sub">ยังไม่มีการจองใน 7 วันข้างหน้า</div>';
   el('app').innerHTML = '<div class="screen roomscreen">' + side('home') + '<div class="roomgrid">' +
     '<div class="viewer" id="viewer" style="background:' + m.tint + '">' +
-    (nph ? '<div class="vph" id="vph"><img id="vphoto" alt="">' +
-      (nph > 1 ? '<button class="varrow prev" id="vprev" aria-label="รูปก่อนหน้า">' + IC.back + '</button><button class="varrow next" id="vnext" aria-label="รูปถัดไป">' + IC.back + '</button>' +
-        '<div class="vdots" id="vdots">' + dots + '</div>' : '') + '</div>' : '') +
-    '<img class="fallback' + (nph ? ' hidden' : '') + '" id="fallback" src="' + roomImg(name) + '" alt="ภาพ 3D ห้อง ' + esc(name) + '">' +
-    '<span class="hint hidden" id="hint" style="color:' + m.color + '">' + IC.rotate + 'ลากเพื่อหมุนดูห้อง</span>' +
+    '<img class="vimg" id="vimg" src="' + roomThumb(name) + '" alt="ห้อง ' + esc(name) + '">' +
+    (nph ? '<span class="hint" id="hint" style="color:' + m.color + '">' + IC.rotate + 'ลากเพื่อมองรอบห้อง</span>' : '') +
+    (nph > 1 ? '<button class="varrow prev" id="vprev" aria-label="มุมก่อนหน้า">' + IC.back + '</button><button class="varrow next" id="vnext" aria-label="มุมถัดไป">' + IC.back + '</button>' +
+      '<div class="vdots" id="vdots">' + dots + '</div>' : '') +
     '<div class="vtop"><button class="iconbtn whitebtn" onclick="history.length>1?history.back():go(\'#/\')" aria-label="ย้อนกลับ">' + IC.back + '</button>' +
-    (nph && MODELS[name] ? '<div class="vseg" role="group" aria-label="มุมมองห้อง"><button data-m="photo" class="on" aria-pressed="true">รูปจริง</button><button data-m="3d" aria-pressed="false">3D</button></div>' : '') +
     '<span class="statuspill" style="color:' + (s.busy ? 'var(--busy)' : 'var(--free)') + '"><span class="dot" style="background:' + (s.busy ? '#F08A24' : '#13A67A') + '"></span>' + (s.busy ? 'ใช้งานอยู่' : 'ว่างตอนนี้') + '</span></div></div>' +
     '<div class="sheet"><div><h1>' + esc(name) + '</h1><span class="sub">ห้องประชุม' + (room.detail && room.detail !== name ? ' · ' + esc(room.detail) : '') + ' <span class="sq" style="background:' + m.color + ';vertical-align:middle"></span></span></div>' +
     '<div class="stats"><div class="stat"><span>' + statTxt[0] + '</span><b>' + statTxt[1] + '</b></div><div class="stat"><span>จองแล้ววันนี้</span><b>' + todayList.length + ' รายการ</b></div></div>' +
@@ -740,151 +680,105 @@ function viewRoom(name) {
     '<div style="display:flex;flex-direction:column;gap:0.5rem"><h2 class="h2s">7 วันข้างหน้า</h2>' + up + '</div>' +
     '<div class="bar fixw"><button class="iconbtn" style="width:3.5rem;height:3.5rem;border-radius:1.125rem;border:1px solid #D9D5EA;background:#fff;color:#5234D6" aria-label="ดูในปฏิทิน" onclick="go(\'#/calendar\')">' + IC.cal + '</button>' +
     '<button class="btn primary" onclick="go(\'#/book?room=' + encodeURIComponent(name) + '\')">จองห้องนี้ ' + IC.arrow + '</button></div></div></div></div>';
-  bindViewer(name, nph);
-}
-// รูปจริงเลื่อนดูได้ (ลูกศร จุด ปัดซ้ายขวา) และสลับเป็นห้อง 3D หมุนได้
-function bindViewer(name, n) {
-  var m = meta(name), host = el('viewer'), i = 1;
-  function show(k) {
-    i = (k - 1 + n) % n + 1;
-    var im = el('vphoto'); im.src = 'photo-' + m.slug + '-' + i + '.jpg'; im.alt = 'รูปห้อง ' + name + ' รูปที่ ' + i + ' จาก ' + n;
-    [].forEach.call(host.querySelectorAll('.vdots button'), function (d, j) { d.classList.toggle('on', j + 1 === i); });
-    if (n > 1) { var pre = new Image(); pre.src = 'photo-' + m.slug + '-' + (i % n + 1) + '.jpg'; }
+  if (nph > 1) {
+    el('vprev').onclick = function () { startPano(name, +el('viewer').getAttribute('data-i') - 1); };
+    el('vnext').onclick = function () { startPano(name, +el('viewer').getAttribute('data-i') + 1); };
+    el('vdots').addEventListener('click', function (e) { var k = e.target.getAttribute('data-i'); if (k) startPano(name, +k); });
   }
-  function setMode(md) {
-    host.setAttribute('data-mode', md);
-    [].forEach.call(host.querySelectorAll('.vseg button'), function (b) { var on = b.getAttribute('data-m') === md; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-    var box = el('vph');
-    if (md === '3d') { if (box) box.classList.add('hidden'); el('fallback').classList.remove('hidden'); start3d(name); }
-    else { stop3d(); var cv = host.querySelector('canvas'); if (cv) cv.remove(); el('fallback').classList.add('hidden'); el('hint').classList.add('hidden'); box.classList.remove('hidden'); }
-  }
-  if (!n) return setMode('3d');
-  show(1); setMode('photo');
-  if (el('vprev')) { el('vprev').onclick = function () { show(i - 1); }; el('vnext').onclick = function () { show(i + 1); }; }
-  if (el('vdots')) el('vdots').addEventListener('click', function (e) { var k = e.target.getAttribute('data-i'); if (k) show(+k); });
-  [].forEach.call(host.querySelectorAll('.vseg button'), function (b) { b.onclick = function () { setMode(b.getAttribute('data-m')); }; });
-  var x0 = null, box = el('vph');
-  box.addEventListener('pointerdown', function (e) { if (!e.target.closest('button')) x0 = e.clientX; });
-  box.addEventListener('pointerup', function (e) { if (x0 == null) return; var dx = e.clientX - x0; x0 = null; if (n > 1 && Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); });
-  box.addEventListener('pointercancel', function () { x0 = null; });
+  startPano(name, 1);
 }
 
-/* ---------- 3D ห้องหมุนได้ (three.js) ---------- */
-var MODELS = {
-  'Conference 1': { W: 10.5, D: 8, H: 4.4, floor: '#e6e1f7', wall: '#f1effa', rug: [1.2, 1.8, 9.0, 6.6, '#d9d1fb'], f: function (b) {
-    [3.2, 4.9, 6.6].forEach(function (x) { b.chair(x, 2.35, '+y', '#6d4aff'); b.chair(x, 6.05, '-y', '#6d4aff'); });
-    b.chair(1.75, 4.2, '+x', '#6d4aff'); b.chair(8.45, 4.2, '-x', '#6d4aff');
-    b.table(2.4, 3.05, 5.4, 2.3, '#f7f5ff', '#3a3d55', 1.45); b.plant(9.2, 0.8);
-    b.tv('y0', 3.0, 7.2, 1.7, 3.9, '#7c63ff'); b.win('x0', 1.4, 6.6, 1.5, 3.8); } },
-  'Conference 2': { W: 9.5, D: 8, H: 4.4, floor: '#e3eaf8', wall: '#eef2fb', rug: [1.5, 2.0, 8.0, 6.4, '#cfdcf7'], f: function (b) {
-    [3.4, 5.3].forEach(function (x) { b.chair(x, 2.55, '+y', '#2f6fed'); b.chair(x, 5.85, '-y', '#2f6fed'); });
-    b.chair(2.05, 4.2, '+x', '#2f6fed'); b.chair(7.45, 4.2, '-x', '#2f6fed');
-    b.table(2.6, 3.2, 4.3, 2.0, '#c9a27e', '#5a4636', 1.45); b.plant(0.8, 7.0);
-    b.board('y0', 2.4, 7.0, 1.4, 3.9, '#fbfcff'); b.win('x0', 1.6, 6.0, 1.5, 3.8); } },
-  'Meeting Room': { W: 8.5, D: 7.5, H: 4.2, floor: '#e0f1ee', wall: '#eff7f5', rug: [1.6, 1.8, 7.2, 6.4, '#c9e8e3'], f: function (b) {
-    b.chair(3.6, 2.4, '+y', '#0e9384'); b.chair(5.2, 2.4, '+y', '#0e9384'); b.chair(3.6, 5.8, '-y', '#0e9384'); b.chair(5.2, 5.8, '-y', '#0e9384');
-    b.table(2.7, 3.1, 3.4, 2.0, '#ffffff', '#3a3d55', 1.45); b.plant(7.8, 0.8);
-    b.tv('y0', 2.6, 5.8, 1.8, 3.7, '#2fc2ae'); b.board('y0', 6.2, 8.0, 1.7, 3.4, '#ffffff'); b.win('x0', 1.4, 5.6, 1.5, 3.7); } },
-  'Guest 1': { W: 8.5, D: 7.5, H: 4.0, floor: '#f4ead8', wall: '#fbf6ec', rug: [1.4, 1.4, 7.6, 6.6, '#efe3cf'], f: function (b) {
-    b.box(0.4, 2.0, 0, 1.4, 4.2, 0.85, '#efe6d2'); b.box(0.4, 2.0, 0.85, 0.35, 4.2, 0.8, '#e4d9c1');
-    b.box(2.4, 0.4, 0, 3.8, 1.4, 0.85, '#efe6d2'); b.box(2.4, 0.4, 0.85, 3.8, 0.35, 0.8, '#e4d9c1');
-    [[0.95, 2.6], [0.95, 5.6], [3.0, 0.95], [5.6, 0.95]].forEach(function (c) { b.box(c[0] - 0.3, c[1] - 0.3, 0.85, 0.6, 0.6, 0.55, '#d98a1f'); });
-    b.table(3.0, 3.0, 2.8, 2.0, '#c9a27e', '#b89070', 0.75); b.plant(7.2, 0.8); b.plant(0.8, 7.0);
-    b.board('y0', 2.8, 5.8, 2.3, 3.6, '#f6d9a6'); b.win('x0', 2.2, 5.8, 1.6, 3.6); } },
-  'Guest 2': { W: 8.0, D: 7.0, H: 4.0, floor: '#e3f0e6', wall: '#e9f4ec', rug: [1.4, 1.6, 6.8, 6.0, '#d2e7d8'], f: function (b) {
-    b.chair(3.3, 2.25, '+y', '#2e3350'); b.chair(4.9, 2.25, '+y', '#2e3350'); b.chair(3.3, 5.45, '-y', '#2e3350'); b.chair(4.9, 5.45, '-y', '#2e3350');
-    b.table(2.5, 2.95, 3.2, 1.8, '#d8b48c', '#8a6a4c', 1.45); b.plant(7.0, 0.8);
-    b.board('y0', 2.6, 5.4, 1.9, 3.5, '#ffffff'); b.win('x0', 1.4, 5.2, 1.6, 3.6); } },
-  'New Production Meeting Room': { W: 9.0, D: 8, H: 4.2, floor: '#f8e9f0', wall: '#fcf4f8', rug: [1.5, 1.6, 7.7, 6.9, '#f3d6e4'], f: function (b) {
-    [3.9, 5.3].forEach(function (x) { b.chair(x, 2.3, '+y', '#c2337b'); b.chair(x, 6.2, '-y', '#c2337b'); });
-    [3.6, 4.9].forEach(function (y) { b.chair(2.3, y, '+x', '#c2337b'); b.chair(6.9, y, '-x', '#c2337b'); });
-    b.table(2.9, 2.9, 3.4, 2.7, '#f3e6d0', '#3a3d55', 1.45); b.plant(8.2, 0.8);
-    b.board('y0', 2.6, 6.6, 1.5, 3.8, '#ffffff'); b.win('x0', 2.2, 5.4, 1.6, 3.6); } }
-};
-function start3d(name) {
-  var model = MODELS[name], host = el('viewer');
-  if (!model || !host || host.getAttribute('data-mode') === 'photo' || host.querySelector('canvas')) return;
-  if (!window.THREE) { setTimeout(function () { if (el('viewer') === host) start3d(name); }, 300); return; }
+/* ---------- 3D จากรูปจริง: มองรอบห้องจากจุดที่ถ่ายรูป (ลากซ้ายขวาเพื่อหัน ขึ้นลงเพื่อเลื่อน) ----------
+   รูปแต่ละรูปถูกวางเป็นระนาบภาพหน้ากล้องตามค่ากล้องจริง (cams) แล้วหมุนกล้องรอบแกนตั้ง
+   เส้นแนวตั้งของห้องจึงยังตั้งตรง และมุมมองไม่ออกนอกขอบรูป */
+function startPano(name, i) {
+  stopPano();
+  var m = meta(name), host = el('viewer'), cams = m.cams || [];
+  if (!host || !cams.length) return;
+  i = (i - 1 + cams.length) % cams.length + 1;
+  host.setAttribute('data-i', i);
+  [].forEach.call(host.querySelectorAll('.vdots button'), function (d, j) { d.classList.toggle('on', j + 1 === i); });
+  var src = 'room-' + m.slug + '-' + i + '.jpg';
+  if (i > 1 || el('vimg').getAttribute('src') !== roomThumb(name)) el('vimg').src = i === 1 ? roomThumb(name) : src;
+  if (!window.THREE) { setTimeout(function () { if (el('viewer') === host && +host.getAttribute('data-i') === i && !S.three) startPano(name, i); }, 300); return; }
   var THREE = window.THREE, renderer;
-  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return; }
-  var W = model.W, D = model.D, H = model.H, T = 0.35;
-  var scene = new THREE.Scene(), group = new THREE.Group(); scene.add(group);
-  var mats = {};
-  function mat(c) { return mats[c] || (mats[c] = new THREE.MeshLambertMaterial({ color: c })); }
-  function add(x, y, z, dx, dy, dz, c, parent) { // หน่วยห้อง: x กว้าง, y ลึก, z สูง
-    var mesh = new THREE.Mesh(new THREE.BoxGeometry(dx, dz, dy), Array.isArray(c) ? c.map(mat) : mat(c));
-    mesh.position.set(x + dx / 2 - W / 2, z + dz / 2, y + dy / 2 - D / 2); (parent || group).add(mesh); return mesh;
-  }
-  // พื้น
-  var dark = '#2b2e4a';
-  add(-T, -T, -0.55, W + 2 * T, D + 2 * T, 0.55, [dark, dark, model.floor, dark, dark, dark]);
-  add(model.rug[0], model.rug[1], 0.005, model.rug[2] - model.rug[0], model.rug[3] - model.rug[1], 0.02, model.rug[4]);
-  // ผนัง 4 ด้าน (ด้านที่หันเข้าหากล้องจะซ่อนอัตโนมัติ)
-  var walls = [
-    { g: new THREE.Group(), n: new THREE.Vector3(-1, 0, 0), box: [-T, 0, 0, T, D, H] },
-    { g: new THREE.Group(), n: new THREE.Vector3(0, 0, -1), box: [-T, -T, 0, W + 2 * T, T, H] },
-    { g: new THREE.Group(), n: new THREE.Vector3(1, 0, 0), box: [W, 0, 0, T, D, H] },
-    { g: new THREE.Group(), n: new THREE.Vector3(0, 0, 1), box: [-T, D, 0, W + 2 * T, T, H] }
-  ];
-  walls.forEach(function (w) { group.add(w.g); var bx = w.box; add(bx[0], bx[1], bx[2], bx[3], bx[4], bx[5], model.wall, w.g); });
-  var wallOf = { x0: walls[0].g, y0: walls[1].g };
-  var b = {
-    box: function (x, y, z, dx, dy, dz, c) { return add(x, y, z, dx, dy, dz, c); },
-    chair: function (cx, cy, face, c) {
-      add(cx - 0.12, cy - 0.12, 0, 0.24, 0.24, 0.72, '#3a3d55'); add(cx - 0.45, cy - 0.45, 0.72, 0.9, 0.9, 0.22, c);
-      var t = 0.18, x0 = cx - 0.45, y0 = cy - 0.45;
-      if (face === '+y') add(x0, y0, 0.94, 0.9, t, 1.0, c); else if (face === '-y') add(x0, y0 + 0.72, 0.94, 0.9, t, 1.0, c);
-      else if (face === '+x') add(x0, y0, 0.94, t, 0.9, 1.0, c); else add(x0 + 0.72, y0, 0.94, t, 0.9, 1.0, c);
-    },
-    table: function (x, y, dx, dy, top, base, h) { add(x + 0.7, y + 0.6, 0, dx - 1.4, dy - 1.2, h - 0.16, base); add(x, y, h - 0.16, dx, dy, 0.16, top); },
-    plant: function (x, y) {
-      add(x - 0.3, y - 0.3, 0, 0.6, 0.6, 0.6, '#e8e2d6');
-      var s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), new THREE.MeshLambertMaterial({ color: '#3f9a62', flatShading: true }));
-      s.position.set(x - W / 2, 1.35, y - D / 2); group.add(s);
-    },
-    tv: function (wall, a1, a2, z1, z2, glow) { this.flat(wall, a1, a2, z1, z2, '#1d1f33', 0.06); this.flat(wall, a1 + 0.15, a2 - 0.15, z1 + 0.15, z2 - 0.15, glow, 0.08); },
-    board: function (wall, a1, a2, z1, z2, c) { this.flat(wall, a1, a2, z1, z2, c, 0.05); this.flat(wall, a1, a2, z1 - 0.12, z1, '#a9a6bd', 0.12); },
-    win: function (wall, a1, a2, z1, z2) { this.flat(wall, a1, a2, z1, z2, '#b9d4f5', 0.04); var mid = (a1 + a2) / 2; this.flat(wall, a1 + 0.15, mid - 0.06, z1 + 0.15, z2 - 0.15, '#d7e7fb', 0.06); this.flat(wall, mid + 0.06, a2 - 0.15, z1 + 0.15, z2 - 0.15, '#d7e7fb', 0.06); },
-    flat: function (wall, a1, a2, z1, z2, c, th) {
-      if (wall === 'y0') add(a1, 0, z1, a2 - a1, th, z2 - z1, c, wallOf.y0); else add(0, a1, z1, th, a2 - a1, z2 - z1, c, wallOf.x0);
-    }
-  };
-  model.f(b);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xa9a3c9, 0.72));
-  var sun = new THREE.DirectionalLight(0xffffff, 0.38); sun.position.set(6, 12, 8); scene.add(sun);
-  var R = Math.max(W, D);
-  var camera = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
-  var elev = 0.62, dist = R * 3.05;
-  function placeCam() { camera.position.set(0, Math.sin(elev) * dist + 0.6, Math.cos(elev) * dist); camera.lookAt(0, 0.6, 0); }
-  placeCam();
-  group.rotation.y = -Math.PI / 4;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { return; }
+  var c = cams[i - 1], W = c[0], H = c[1], cx = c[2], cy = c[3], f = c[4], vt = (c[5] || 0.5) * H;
+  renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  var cv = renderer.domElement; cv.setAttribute('aria-label', 'ภาพ 3D ห้อง ' + name + ' ลากเพื่อหมุน'); cv.setAttribute('role', 'img');
-  host.insertBefore(cv, host.firstChild);
-  var fb = el('fallback'); if (fb) fb.classList.add('hidden');
-  var hint = el('hint'); if (hint) hint.classList.remove('hidden');
-  function size() { var w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  var scene = new THREE.Scene(), cam = new THREE.Camera(), alive = true, raf = 0;
+  var tex = new THREE.TextureLoader().load(src, function () { if (alive) host.classList.add('live'); });
+  tex.encoding = THREE.sRGBEncoding; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  var plane = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex }));
+  plane.position.set(W / 2 - cx, cy - H / 2, -f); scene.add(plane);
+  var yaw0 = Math.atan((cx - W / 2) / f), sh0 = (cy - vt) / f, yaw = yaw0, sh = sh0, tv = 0.5, th = 0.5, amp = 0;
+  function fits(yw, sv, a, b) {   // มุมทั้ง 4 ของภาพที่เห็นยังอยู่ในรูปไหม
+    var co = Math.cos(yw), si = Math.sin(yw), Q = [[-a, sv - b], [a, sv - b], [a, sv + b], [-a, sv + b]];
+    for (var k = 0; k < 4; k++) {
+      var x = Q[k][0], y = Q[k][1], xx = x * co - si, zz = -x * si - co;
+      if (zz > -1e-3) return false;
+      var t = f / -zz, u = cx + xx * t, v = cy - y * t;
+      if (u < 0 || u > W || v < 0 || v > H) return false;
+    }
+    return true;
+  }
+  function proj() {
+    cam.projectionMatrix.makePerspective(-th, th, sh + tv, sh - tv, 1, 1e6);
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    cam.rotation.y = yaw; cam.updateMatrixWorld();
+  }
+  function size() {
+    var w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    var asp = w / h, lo = 0.02, hi = 4, k, mid;
+    var shc = (cy - H / 2) / f;
+    for (k = 0; k < 32; k++) { mid = (lo + hi) / 2; if (fits(yaw0, shc, mid * asp, mid)) lo = mid; else hi = mid; }
+    for (k = 0; k < 20 && !fits(yaw0, sh0, lo * 0.82 * asp, lo * 0.82); k++) sh0 += (shc - sh0) * 0.25;
+    tv = lo * 0.82; th = tv * asp;
+    if (!fits(yaw, sh, th, tv)) { yaw = yaw0; sh = sh0; }
+    lo = 0; hi = 0.8;
+    for (k = 0; k < 24; k++) { mid = (lo + hi) / 2; if (fits(yaw0 + mid, sh0, th, tv) && fits(yaw0 - mid, sh0, th, tv)) lo = mid; else hi = mid; }
+    amp = lo * 0.75; proj();
+  }
+  var cv = renderer.domElement;
+  cv.setAttribute('role', 'img'); cv.setAttribute('tabindex', '0');
+  cv.setAttribute('aria-label', 'ภาพ 3D ห้อง ' + name + ' มุมที่ ' + i + ' ลากหรือกดลูกศรซ้ายขวาเพื่อมองรอบห้อง');
+  cv.style.touchAction = 'pan-y'; cv.style.cursor = 'grab';
+  host.insertBefore(cv, el('vimg').nextSibling);
   size(); window.addEventListener('resize', size);
-  var drag = null, auto = true, vel = 0;
-  cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY }; auto = false; vel = 0; cv.style.cursor = 'grabbing'; try { cv.setPointerCapture(e.pointerId); } catch (x) {} if (hint) hint.style.opacity = 0; });
+  var auto = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches), drag = null, t0 = 0, hint = el('hint');
+  function look(dyaw, dsh) {
+    var ny = yaw + dyaw, ns = sh + dsh;
+    if (fits(ny, ns, th, tv)) { yaw = ny; sh = ns; } else if (fits(ny, sh, th, tv)) yaw = ny; else if (fits(yaw, ns, th, tv)) sh = ns;
+  }
+  function stopAuto() { auto = false; if (hint) hint.style.opacity = 0; }
+  cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' }; stopAuto(); cv.style.cursor = 'grabbing'; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
   cv.addEventListener('pointermove', function (e) {
-    if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY };
-    vel = dx * 0.012; group.rotation.y += vel; elev = Math.max(0.25, Math.min(1.15, elev + dy * 0.006)); placeCam();
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    look(dx / host.clientWidth * 2 * th, drag.touch ? 0 : dy / host.clientHeight * 2 * tv);
   });
   function up() { drag = null; cv.style.cursor = 'grab'; }
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  var inv = new THREE.Matrix4(), camL = new THREE.Vector3(), raf = 0, alive = true;
-  function frame() {
+  cv.addEventListener('keydown', function (e) {
+    var k = { ArrowLeft: [0.06, 0], ArrowRight: [-0.06, 0], ArrowUp: [0, 0.05], ArrowDown: [0, -0.05] }[e.key];
+    if (k) { e.preventDefault(); stopAuto(); look(k[0], k[1]); }
+  });
+  function frame(ts) {
     if (!alive) return;
-    if (auto) group.rotation.y += 0.004; else if (!drag && Math.abs(vel) > 0.0005) { group.rotation.y += vel; vel *= 0.93; }
-    group.updateMatrixWorld(); inv.copy(group.matrixWorld).invert(); camL.copy(camera.position).applyMatrix4(inv);
-    walls.forEach(function (w) { w.g.visible = w.n.dot(camL) < 0.5; });
-    renderer.render(scene, camera); raf = requestAnimationFrame(frame);
+    if (!t0) t0 = ts;
+    if (auto && amp > 0) yaw = yaw0 + amp * Math.sin((ts - t0) / 2600);
+    proj(); renderer.render(scene, cam); raf = requestAnimationFrame(frame);
   }
-  frame();
-  S.three = function () { alive = false; cancelAnimationFrame(raf); window.removeEventListener('resize', size); renderer.dispose(); };
+  raf = requestAnimationFrame(frame);
+  S.three = function () {
+    alive = false; cancelAnimationFrame(raf); window.removeEventListener('resize', size);
+    tex.dispose(); plane.geometry.dispose(); plane.material.dispose(); renderer.dispose();
+    if (renderer.forceContextLoss) renderer.forceContextLoss();
+    cv.remove(); host.classList.remove('live');
+  };
 }
-function stop3d() { if (S.three) { S.three(); S.three = null; } }
+function stopPano() { if (S.three) { S.three(); S.three = null; } }
 
 /* ====================== form ====================== */
 var F = {};
@@ -1021,14 +915,11 @@ function viewCalendar(sel) {
       (list.length ? list.map(function (b) { var past = b.end <= now; return '<div class="slot"' + (past ? ' style="opacity:.55"' : '') + '><b>' + hm(b.start) + '–' + hm(b.end) + '</b><span>' + esc(b.objective || '-') + ' <span class="muted">· ' + esc(b.name) + '</span></span></div>'; }).join('')
         : '<span class="chip free" style="align-self:flex-start">ว่างทั้งวัน</span>') + '</section>';
   }).join('');
-  var dayList = S.bookings.filter(function (b) { return dateOf(b.start) <= sel && dateOf(b.end) >= sel; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
-  el('app').innerHTML = '<div class="screen"><div class="appbar wide"><h1 style="padding-left:0.75rem">ปฏิทินห้องประชุม</h1></div><div class="wrap wide">' +
+  el('app').innerHTML = '<div class="screen"><div class="appbar"><h1 style="padding-left:0.75rem">ปฏิทินห้องประชุม</h1></div><div class="wrap">' +
     '<div class="days" id="days">' + dayHtml + '</div>' +
-    '<div class="sec mob" style="padding-top:0.875rem"><h2>' + longDate(sel) + '</h2></div>' +
-    '<section class="board dk" style="margin-top:0.875rem" aria-label="ตารางห้อง ' + longDate(sel) + '"><div class="board-head"><h2>' + longDate(sel) + '</h2><span>คลิกช่องว่างเพื่อจองเวลานั้น</span></div>' + timeline(sel, now, 'cal') + '</section>' +
-    '<div class="list calgrid mob">' + secs + '</div>' +
-    '<section class="dk"><div class="sec"><h2>' + (sel === today ? 'รายการจองวันนี้' : 'รายการจองวันที่เลือก') + '</h2><span class="muted">' + dayList.length + ' รายการ</span></div>' +
-    '<div class="list todaygrid">' + (dayList.length ? dayList.map(function (b) { return bookingItem(b, now, true); }).join('') : '<div class="empty">' + (sel === today ? 'วันนี้ยังไม่มีการจองห้อง' : 'ยังไม่มีการจองในวันที่เลือก ทุกห้องว่างทั้งวัน') + '</div>') + '</div></section></div>' + nav('cal') + '</div>';
+    '<div class="sec" style="padding-top:0.875rem"><h2>' + longDate(sel) + '</h2></div>' +
+    '<div class="tcard dk" style="margin-bottom:1.125rem">' + timeline(sel, now) + '</div>' +
+    '<div class="list calgrid">' + secs + '</div></div>' + nav('cal') + '</div>';
   bindTimeline();
   var on = document.querySelector('.day.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
