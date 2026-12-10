@@ -123,9 +123,13 @@ h1,h2,h3{margin:0;font-family:var(--display)}
 .chips::-webkit-scrollbar{display:none}
 .rchip{flex-shrink:0;height:2.5rem;padding:0 0.875rem;border-radius:1.25rem;border:1px solid #D9D5EA;background:#fff;font-size:0.875rem;display:flex;align-items:center;gap:0.4375rem;cursor:pointer}
 .rchip.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
-.preview{background:#fff;border-radius:1rem;padding:0.5rem 0.875rem 0.5rem 0.5rem;display:flex;align-items:center;gap:0.75rem;margin-top:0.5rem}
-.pimg{width:4.75rem;height:3.75rem;border-radius:0.75rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.pimg img{width:4.25rem;height:3.375rem;object-fit:contain}
+.preview3d{margin-top:0.625rem;display:flex;flex-direction:column;gap:0.5rem}
+.pview{position:relative;height:14rem;border-radius:1.125rem;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.pview canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:pan-y;cursor:grab}
+.pview img.fallback{width:84%;height:84%;object-fit:contain}
+.pview .hint{bottom:0.75rem}
+.pinfo{display:flex;align-items:baseline;flex-wrap:wrap;gap:0.25rem 0.75rem;padding:0 0.25rem}
+.pinfo b{font-size:1rem}
 .avail{font-size:0.8125rem;font-weight:500;line-height:1.45}
 .avail.ok{color:var(--free)} .avail.no{color:var(--err)}
 .f{width:100%;border:1px solid #D9D5EA;border-radius:0.875rem;padding:0 0.875rem;height:3.125rem;font-size:1rem;background:#fff}
@@ -261,6 +265,7 @@ textarea.f{height:4.75rem;padding-top:0.75rem;resize:none;line-height:1.5}
   .bar.fixw{position:static;left:auto;transform:none;width:auto;max-width:none;box-shadow:none;background:transparent;padding:0.375rem 0 0}
   .appbar.narrow{max-width:50.25rem;padding-left:0.75rem;padding-right:0.75rem}
   .formcard{max-width:48.75rem;margin:0.5rem auto 0;background:#fff;border-radius:1.5rem;padding:0.625rem 0.75rem 1.5rem}
+  .pview{height:19rem}
   .formcard .bar.fixw{padding:1.125rem 1.25rem 0}
   .chips{flex-wrap:wrap;overflow:visible;margin-right:0;padding-right:0}
   .donewrap{max-width:38.75rem;margin:1.25rem auto 0}
@@ -303,7 +308,7 @@ var ROOM_META = {
   'Production Meeting': { color: '#C2337B', tint: '#FAE6F0', slug: 'new-production' }
 };
 function meta(name) { return ROOM_META[name] || { color: '#5234D6', tint: '#EEEAFE', slug: '' }; }
-function roomImg(name) { var m = meta(name); return m.slug ? m.slug + '.png?v=8' : 'icon-192.png'; }   // ภาพห้อง 3D (สร้างจากโมเดลเดียวกับห้องหมุนได้)
+function roomImg(name, busy) { var m = meta(name); return m.slug ? m.slug + (busy ? '-busy' : '') + '.png?v=9' : 'icon-192.png'; }   // ภาพห้อง 3D (สร้างจากโมเดลเดียวกับห้องหมุนได้)
 function roomThumb(name) { return roomImg(name); }
 function ph() { return ''; }
 
@@ -342,7 +347,7 @@ function api(action, data) {
     .then(function (r) { return r.json(); }, function () { throw { error: 'เชื่อมต่อระบบไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' }; })
     .then(function (j) {
       if (!j || !j.ok) {
-        if (j && j.code === 'BAD_CODE' && action !== 'verify') { logout(true); }
+        if (j && j.code === 'BAD_CODE' && action !== 'verify' && S.me) { logout(true); }
         throw j || { error: 'ระบบขัดข้อง' };
       }
       return j;
@@ -364,13 +369,12 @@ var IDLE_MS = 10 * 60000, lastAct = Date.now();
 });
 function idleCheck() { if (S.code && Date.now() - lastAct > IDLE_MS) logout('idle'); }
 setInterval(idleCheck, 15000);
-function load() {
-  return api('bootstrap').then(function (j) {
-    S.me = j.me; S.rooms = j.rooms; S.bookings = j.bookings;
-    S.loadedFrom = addDays(dateOf(j.now), -1); S.loadedTo = addDays(dateOf(j.now), 62);
-    saveLogin(S.code, j.me);
-  });
+function applyBoot(j) {
+  S.me = j.me; S.rooms = j.rooms; S.bookings = j.bookings;
+  S.loadedFrom = addDays(dateOf(j.now), -1); S.loadedTo = addDays(dateOf(j.now), 62);
+  saveLogin(S.code, j.me);
 }
+function load() { return api('bootstrap').then(applyBoot); }
 function ensureDay(d) {
   if (d >= S.loadedFrom && d < S.loadedTo) return Promise.resolve();
   return api('bookings', { from: addDays(d, -1) + 'T00:00', to: addDays(d, 2) + 'T00:00' }).then(function (j) {
@@ -571,19 +575,20 @@ function viewLogin() {
   el('app').innerHTML = '<main class="login"><img src="logo.png" alt="TANABE"><h1>จองห้องประชุม</h1>' +
     '<p>ใส่รหัสพนักงานของคุณเพื่อเริ่มใช้งาน</p>' +
     '<label class="lbl" for="code" style="text-align:center">รหัสพนักงาน</label>' +
-    '<input id="code" class="f codein" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="เช่น 0123">' +
+    '<input id="code" class="f codein" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="10" placeholder="เช่น 0123">' +
     '<div id="lerr" class="err" role="alert" style="text-align:center"></div>' +
     '<button id="lgo" class="btn primary">เข้าใช้งาน</button>' +
     '<p class="lnote">ต้องใส่รหัสทุกครั้งที่เปิดหน้านี้ การจองจะบันทึกเป็นชื่อของเจ้าของรหัส</p></main>';
   var inp = el('code');
   function submit() {
-    var c = inp.value.trim();
-    if (/[^\d]/.test(c)) { el('lerr').textContent = 'กรอกเป็นตัวเลขเท่านั้น (ตรวจว่าไม่ได้พิมพ์เป็นภาษาไทย)'; return; }
+    var c = inp.value.trim().toUpperCase();
+    if (/[\u0E00-\u0E7F]/.test(c)) { el('lerr').textContent = 'แป้นพิมพ์เป็นภาษาไทยอยู่ กรุณาเปลี่ยนเป็นภาษาอังกฤษแล้วกรอกใหม่'; return; }
+    if (/[^A-Z0-9]/.test(c)) { el('lerr').textContent = 'รหัสพนักงานมีได้เฉพาะตัวเลขและตัวอักษรภาษาอังกฤษ'; return; }
     if (!c) { el('lerr').textContent = 'กรุณากรอกรหัสพนักงาน'; return; }
-    el('lgo').disabled = true; el('lerr').textContent = '';
-    S.code = c;
-    api('verify').then(function (j) { saveLogin(c, j.me); S.rooms = []; lastAct = Date.now(); toast('สวัสดี ' + j.me.name); go('#/'); },
-      function (e) { S.code = ''; el('lgo').disabled = false; el('lerr').textContent = e.error || 'เข้าใช้งานไม่สำเร็จ'; });
+    var btn = el('lgo'); btn.disabled = true; btn.textContent = 'กำลังเข้าใช้งาน…'; el('lerr').textContent = '';
+    S.code = c; S.me = null;
+    api('bootstrap').then(function (j) { applyBoot(j); lastAct = Date.now(); toast('สวัสดี ' + j.me.name); go('#/'); },
+      function (e) { S.code = ''; S.me = null; btn.disabled = false; btn.textContent = 'เข้าใช้งาน'; el('lerr').textContent = e.error || 'เข้าใช้งานไม่สำเร็จ'; });
   }
   el('lgo').onclick = submit;
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
@@ -602,7 +607,7 @@ function viewHome() {
     var chip = x.s.busy ? '<span class="chip busy">ใช้งานอยู่</span>' : '<span class="chip free">ว่าง</span>';
     var sub = x.s.busy ? 'ถึง ' + hm(x.s.until) + ' น. · ' + esc(x.s.cur.name) : (x.s.next ? 'จองถัดไป ' + hm(x.s.next.start) + ' น.' : 'ว่างทั้งวัน');
     return '<button class="rcard" onclick="go(\'#/room/' + encodeURIComponent(x.r.name) + '\')" aria-label="ห้อง ' + esc(x.r.name) + '">' +
-      '<div class="rimg" style="background:' + m.tint + '"><img src="' + roomImg(x.r.name) + '" alt=""></div>' +
+      '<div class="rimg" style="background:' + m.tint + '"><img src="' + roomImg(x.r.name, x.s.busy) + '" alt=""></div>' +
       '<div class="rbody"><div class="rrow"><span class="rname">' + esc(x.r.name) + '</span>' + chip + '</div><span class="sub">' + sub + '</span></div></button>';
   }).join('');
   el('app').innerHTML = '<div class="screen"><div class="wrap">' +
@@ -639,7 +644,7 @@ function viewRoom(name) {
     return '<div class="oitem"><div class="time" style="width:4.875rem"><b>' + shortDate(dateOf(b.start)).replace(/ \d{4}$/, '') + '</b><span>' + hm(b.start) + '–' + hm(b.end) + '</span></div><div class="vline"></div><div class="ibody"><b style="font-size:0.9375rem">' + esc(b.objective || '-') + '</b><span class="sub">' + esc(b.name) + (b.dept ? ' · ' + esc(b.dept) : '') + '</span></div></div>';
   }).join('') : '<div class="sub">ยังไม่มีการจองใน 7 วันข้างหน้า</div>';
   el('app').innerHTML = '<div class="screen roomscreen">' + side('home') + '<div class="roomgrid">' +
-    '<div class="viewer" id="viewer" style="background:' + m.tint + '"><img class="fallback" id="fallback" src="' + roomImg(name) + '" alt="ภาพ 3D ห้อง ' + esc(name) + '">' +
+    '<div class="viewer" id="viewer" style="background:' + m.tint + '"><img class="fallback" id="fallback" src="' + roomImg(name, s.busy) + '" alt="ภาพ 3D ห้อง ' + esc(name) + '">' +
     '<span class="hint hidden" id="hint" style="color:' + m.color + '">' + IC.rotate + 'ลากเพื่อหมุนดูห้อง</span>' +
     '<div class="vtop"><button class="iconbtn whitebtn" onclick="history.length>1?history.back():go(\'#/\')" aria-label="ย้อนกลับ">' + IC.back + '</button>' +
     '<span class="statuspill" style="color:' + (s.busy ? 'var(--busy)' : 'var(--free)') + '"><span class="dot" style="background:' + (s.busy ? '#F08A24' : '#13A67A') + '"></span>' + (s.busy ? 'ใช้งานอยู่' : 'ว่างตอนนี้') + '</span></div></div>' +
@@ -650,14 +655,14 @@ function viewRoom(name) {
     '<div style="display:flex;flex-direction:column;gap:0.5rem"><h2 class="h2s">7 วันข้างหน้า</h2>' + up + '</div>' +
     '<div class="bar fixw"><button class="iconbtn" style="width:3.5rem;height:3.5rem;border-radius:1.125rem;border:1px solid #D9D5EA;background:#fff;color:#5234D6" aria-label="ดูในปฏิทิน" onclick="go(\'#/calendar\')">' + IC.cal + '</button>' +
     '<button class="btn primary" onclick="go(\'#/book?room=' + encodeURIComponent(name) + '\')">จองห้องนี้ ' + IC.arrow + '</button></div></div></div></div>';
-  start3d(name);
+  start3d(name, { people: s.busy });
 }
 
 /* ---------- 3D ห้องหมุนได้ (three.js) — จัดตามรูปห้องจริง หน่วยเป็นเมตร ----------
    พิกัดห้อง: x ตามความยาวห้อง, y ตามความลึก, z ความสูง  ผนัง x0 / x1 / y0 / y1
    ทิศหันของเฟอร์นิเจอร์: E = +x, W = -x, S = +y, N = -y */
 var MODELS = {
-  'Conference 1': { W: 12.4, D: 6.2, H: 2.8, rot: -0.785, floor: '#545a66', wall: '#d3a571', f: function (b) {
+  'Conference 1': { W: 12.4, D: 6.2, H: 2.8, rot: -0.785, stand: [[1.15, 3.55, 'E']], floor: '#545a66', wall: '#d3a571', f: function (b) {
     var wood = '#d6a874', line = '#9a6d40';
     b.panel('x0', 0, 6.2, wood, { hz: [0.95, 1.9], vstep: 1.03, line: line });
     b.panel('y1', 0, 12.4, wood, { vstep: 1.24, line: line, pil: [2.2, 4.8, 7.4, 10.0], pc: '#3e2c22' });
@@ -677,7 +682,7 @@ var MODELS = {
     b.box(11.2, 0.12, 0, 0.42, 0.38, 0.62, '#1c1d21');
     b.box(12.02, 5.62, 0, 0.36, 0.36, 0.9, '#f1eee6'); b.flowers(12.2, 5.8, 0.9, '#f3e7a6', '#fff8e8');
   } },
-  'Conference 2': { W: 12, D: 6.6, H: 2.8, rot: -2.356, floor: '#5d6474', wall: '#d8a66b', f: function (b) {
+  'Conference 2': { W: 12, D: 6.6, H: 2.8, rot: -2.356, stand: [[8.42, 6.0, 'W']], floor: '#5d6474', wall: '#d8a66b', f: function (b) {
     var wood = '#d9a86c', line = '#94683d', cA = '#73343a', cB = '#8b4649';
     b.curtain('x0', 0.04, 6.56, 0, 2.76, cA, cB);
     b.curtain('y1', 0.04, 9.35, 0, 2.76, cA, cB); b.curtain('y1', 9.85, 11.96, 0, 2.76, cA, cB);
@@ -738,7 +743,7 @@ var MODELS = {
     b.rtable(1.7, 1.6, 2.4, 0.95, { top: '#d6b383', leg: '#ccab7c', legs: 'panel' });
     b.chair(2.3, 1.18, 'S', 'mesh'); b.chair(3.5, 1.18, 'S', 'mesh'); b.chair(2.3, 2.97, 'N', 'mesh'); b.chair(3.5, 2.97, 'N', 'mesh'); b.chair(4.55, 2.07, 'W', 'mesh');
   } },
-  'Production Meeting': { W: 5.6, D: 5.0, H: 2.8, rot: -0.785, floor: '#a87c52', wall: '#f2f2ef', f: function (b) {
+  'Production Meeting': { W: 5.6, D: 5.0, H: 2.8, rot: -0.785, stand: [[0.8, 3.55, 'E']], floor: '#a87c52', wall: '#f2f2ef', f: function (b) {
     b.planks(0.2, '#9a6f48'); b.skirt('#7a4a2e');
     b.flat('x0', 0, 5.0, 1.92, 2.2, '#f7f7f5', 0.36);
     b.flat('x0', 1.65, 3.35, 2.08, 2.18, '#e9e9e6', 0.1, 0.36);
@@ -757,7 +762,8 @@ var MODELS = {
   } }
 };
 
-function buildRoom3d(THREE, model) {
+function buildRoom3d(THREE, model, opts) {
+  opts = opts || {};
   var W = model.W, D = model.D, H = model.H, T = 0.12;
   var root = new THREE.Group(), room = new THREE.Group();
   room.position.set(-W / 2, 0, -D / 2); root.add(room);
@@ -812,7 +818,7 @@ function buildRoom3d(THREE, model) {
     geo.rotateX(Math.PI / 2); return put(geo, a, w === 'y0' ? d : D - d, z, c, g);
   }
 
-  var SH = '#000000/0.16';
+  var SH = '#000000/0.16', seats = [];
   var CHS = {
     exec: { s: '#2c2d32', k: '#26272c', base: '#1b1c1f', top: 1.22 },
     office: { s: '#2c2d32', k: '#26272c', base: '#1b1c1f', top: 1.0 },
@@ -862,6 +868,7 @@ function buildRoom3d(THREE, model) {
     board: function (w, a1, a2, z1, z2) { flat(w, a1, a2, z1, z2, '#b9bec6', 0.03); flat(w, a1 + 0.03, a2 - 0.03, z1 + 0.03, z2 - 0.03, '#fcfcfa', 0.035); flat(w, a1 + 0.1, a2 - 0.1, z1 - 0.04, z1, '#9aa0a8', 0.08); },
     chair: function (cx, cy, face, st) {
       var s = CHS[st] || CHS.exec, g = at(cx, cy, face);
+      seats.push({ x: cx, y: cy, face: face, ox: 0, oy: 0, z: 0.51 });
       for (var i = 0; i < 5; i++) { var leg = turn(g, i * 72 + 18); box(-0.025, 0, 0.04, 0.05, 0.31, 0.035, s.base, leg); box(-0.025, 0.27, 0, 0.05, 0.05, 0.05, '#18191c', leg); }
       cyl(0, 0, 0.06, 0.028, 0.36, s.base, g, 8);
       box(-0.26, -0.23, 0.42, 0.52, 0.5, 0.09, s.s, g);
@@ -914,6 +921,7 @@ function buildRoom3d(THREE, model) {
       box(-hw, -d / 2, 0.06, w, d, 0.34, c, g);
       box(-hw, -d / 2, 0.4, w, 0.3, 0.52, c, g);
       var sw = (w - 0.48) / n;
+      for (i = 0; i < n; i++) seats.push({ x: cx, y: cy, face: face, ox: -hw + 0.24 + (i + 0.5) * sw, oy: 0.1, z: 0.53, lap: 1 });
       for (i = 0; i < n; i++) { box(-hw + 0.24 + i * sw + 0.01, -d / 2 + 0.28, 0.4, sw - 0.02, d - 0.3, 0.13, c2, g); box(-hw + 0.24 + i * sw + 0.02, -d / 2 + 0.22, 0.53, sw - 0.04, 0.16, 0.33, c2, g); }
       box(-hw, -d / 2 + 0.1, 0.4, 0.24, d - 0.1, 0.26, c, g); box(hw - 0.24, -d / 2 + 0.1, 0.4, 0.24, d - 0.1, 0.26, c, g);
     },
@@ -979,6 +987,38 @@ function buildRoom3d(THREE, model) {
   };
   model.f(b);
 
+  // คนจำลอง (แสดงเฉพาะตอนห้องมีคนใช้งาน)
+  if (opts.people) {
+    var SHIRT = ['#f2f2ef', '#8fb3d9', '#34446a', '#c45a5a', '#e6d3a8', '#6f9377', '#b4a0d4', '#4b4c55'],
+        PANTS = ['#2b2f3a', '#3e3a35', '#1f2430', '#5b5650'], SKIN = ['#e6bc98', '#d6a47c', '#c28a66', '#efcdae'],
+        HAIR = ['#1f1b18', '#2f2621', '#4a3727', '#141414'];
+    var sit = function (s, k) {
+      var g = at(s.x, s.y, s.face), x0 = s.ox, y0 = s.oy, z = s.z, shirt = SHIRT[k % 8], pants = PANTS[k % 4], skin = SKIN[(k * 3) % 4];
+      box(x0 - 0.17, y0 - 0.14, z, 0.34, 0.44, 0.13, pants, g);
+      [-0.1, 0.1].forEach(function (d) { box(x0 + d - 0.06, y0 + 0.22, 0.06, 0.12, 0.12, z, pants, g); box(x0 + d - 0.06, y0 + 0.2, 0, 0.12, 0.22, 0.06, '#1e1f24', g); });
+      box(x0 - 0.19, y0 - 0.2, z + 0.1, 0.38, 0.22, 0.5, shirt, g);
+      cyl(x0, y0 - 0.09, z + 0.58, 0.05, 0.08, skin, g, 8);
+      ball(x0, y0 - 0.08, z + 0.76, 0.115, skin, g); ball(x0, y0 - 0.115, z + 0.8, 0.113, HAIR[(k * 5) % 4], g);
+      [-0.245, 0.245].forEach(function (d) {
+        box(x0 + d - 0.05, y0 - 0.15, z + 0.28, 0.1, 0.12, 0.3, shirt, g);
+        if (s.lap) { box(x0 + d - 0.05, y0 - 0.12, z + 0.2, 0.1, 0.38, 0.08, shirt, g); box(x0 + d - 0.045, y0 + 0.25, z + 0.19, 0.09, 0.1, 0.07, skin, g); }
+        else { box(x0 + d - 0.05, y0 - 0.1, z + 0.25, 0.1, 0.5, 0.07, shirt, g); box(x0 + d - 0.045, y0 + 0.4, z + 0.25, 0.09, 0.11, 0.06, skin, g); }
+      });
+    };
+    var stand = function (p, k) {
+      var g = at(p[0], p[1], p[2]), shirt = SHIRT[k % 8], pants = PANTS[k % 4], skin = SKIN[(k * 3) % 4];
+      [-0.1, 0.1].forEach(function (d) { box(d - 0.065, -0.07, 0.06, 0.13, 0.14, 0.84, pants, g); box(d - 0.065, -0.07, 0, 0.13, 0.25, 0.06, '#1e1f24', g); });
+      box(-0.2, -0.11, 0.88, 0.4, 0.22, 0.6, shirt, g);
+      cyl(0, 0, 1.46, 0.05, 0.08, skin, g, 8);
+      ball(0, 0, 1.64, 0.115, skin, g); ball(0, -0.035, 1.68, 0.113, HAIR[(k * 5) % 4], g);
+      box(-0.295, -0.06, 0.86, 0.09, 0.12, 0.6, shirt, g); box(-0.29, -0.05, 0.78, 0.08, 0.1, 0.09, skin, g);
+      box(0.205, -0.06, 1.2, 0.09, 0.12, 0.27, shirt, g); box(0.205, -0.06, 1.2, 0.09, 0.42, 0.09, shirt, g); box(0.21, 0.36, 1.21, 0.08, 0.1, 0.08, skin, g);
+    };
+    var k = 0;
+    seats.forEach(function (s, i) { if ((i * 7 + 3) % 10 < 7) sit(s, k++); });
+    (model.stand || []).forEach(function (p) { stand(p, k++ + 3); });
+  }
+
   // รวม mesh สีเดียวกันเป็นก้อนเดียว เพื่อให้วาดเร็ว (ผนังแต่ละด้านรวมแยกกัน)
   function merge(par) {
     par.updateMatrixWorld(true);
@@ -1026,21 +1066,23 @@ function fitCam3d(camera, R, elev) {   // ระยะกล้องที่�
   }
   camera.position.set(0, Math.sin(elev) * hi + cy, Math.cos(elev) * hi); camera.lookAt(0, cy, 0); camera.updateMatrixWorld();
 }
-function start3d(name) {
-  var model = MODELS[name], host = el('viewer');
+function start3d(name, o) {
+  o = o || {};
+  var hid = o.host || 'viewer', model = MODELS[name], host = el(hid);
   if (!model || !host || host.querySelector('canvas')) return;
-  if (!window.THREE) { setTimeout(function () { if (el('viewer') === host) start3d(name); }, 300); return; }
+  if (!window.THREE) { setTimeout(function () { if (el(hid) === host) start3d(name, o); }, 300); return; }
+  stop3d();
   var THREE = window.THREE, renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return; }
-  var scene = new THREE.Scene(), R = buildRoom3d(THREE, model), root = R.root, walls = R.walls;
+  var scene = new THREE.Scene(), R = buildRoom3d(THREE, model, { people: o.people }), root = R.root, walls = R.walls;
   scene.add(root); lights3d(THREE, scene);
   var camera = new THREE.PerspectiveCamera(28, 1, 0.1, 300), elev = 0.62;
   function placeCam() { fitCam3d(camera, R, elev); }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   var cv = renderer.domElement; cv.setAttribute('aria-label', 'ภาพ 3D ห้อง ' + name + ' ลากเพื่อหมุน'); cv.setAttribute('role', 'img');
   host.insertBefore(cv, host.firstChild);
-  var fb = el('fallback'); if (fb) fb.classList.add('hidden');
-  var hint = el('hint'); if (hint) hint.classList.remove('hidden');
+  var fb = host.querySelector('.fallback'); if (fb) fb.classList.add('hidden');
+  var hint = host.querySelector('.hint'); if (hint) { hint.classList.remove('hidden'); hint.style.opacity = ''; }
   function size() { var w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); placeCam(); }
   size(); window.addEventListener('resize', size);
   var drag = null, auto = true, vel = 0;
@@ -1060,7 +1102,12 @@ function start3d(name) {
     renderer.render(scene, camera); raf = requestAnimationFrame(frame);
   }
   frame();
-  S.three = function () { alive = false; cancelAnimationFrame(raf); window.removeEventListener('resize', size); renderer.dispose(); };
+  S.three = function () {
+    alive = false; cancelAnimationFrame(raf); window.removeEventListener('resize', size);
+    renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) {}
+    if (cv.parentNode) cv.parentNode.removeChild(cv);
+    if (fb) fb.classList.remove('hidden'); if (hint) hint.classList.add('hidden');
+  };
 }
 function stop3d() { if (S.three) { S.three(); S.three = null; } }
 
@@ -1109,7 +1156,8 @@ function viewForm(q) {
     '<div class="who"><span class="ok">' + IC.check + '</span><div><b>' + esc(S.me.name) + (S.me.dept ? ' · ' + esc(S.me.dept) : '') + '</b><small>รหัส ' + esc(S.me.code) + ' · การจองนี้จะเป็นชื่อของคุณ</small></div><button onclick="logout()">ไม่ใช่ฉัน</button></div>' +
     '<div><span class="lbl" id="rl">ห้องประชุม</span><div class="chips" role="radiogroup" aria-labelledby="rl" id="chips">' +
     S.rooms.map(function (r) { return '<button type="button" class="rchip" role="radio" data-room="' + esc(r.name) + '"><span class="sq" style="background:' + meta(r.name).color + '"></span>' + esc(r.name) + '</button>'; }).join('') +
-    '</div><div class="preview"><div class="pimg" id="pimgbox"><img id="pimg" alt=""></div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><b id="pname" style="font-size:0.9375rem"></b><span class="avail" id="avail" role="status"></span></div></div></div>' +
+    '</div><div class="preview3d"><div class="pview" id="pview"><img class="fallback" id="pimg" alt=""><span class="hint hidden">' + IC.rotate + 'ลากเพื่อหมุนดูห้อง</span></div>' +
+    '<div class="pinfo"><b id="pname"></b><span class="avail" id="avail" role="status"></span></div></div></div>' +
     '<div><label class="lbl" for="fdate">วันที่</label><input id="fdate" class="f" type="date" min="' + dateOf(nowStr()) + '">' +
     '<div class="grid2"><div><label class="sublbl" for="fst">เวลาเริ่ม</label><select id="fst" class="f">' + times.slice(0, -1).map(function (t) { return '<option value="' + t + '">' + fromMin(t) + ' น.</option>'; }).join('') + '</select></div>' +
     '<div><label class="sublbl" for="fen">เวลาสิ้นสุด</label><select id="fen" class="f"></select></div></div>' +
@@ -1138,7 +1186,12 @@ function refreshForm() {
   if (!el('chips')) return;
   [].forEach.call(document.querySelectorAll('.rchip'), function (c) { var on = c.getAttribute('data-room') === F.room; c.classList.toggle('on', on); c.setAttribute('aria-checked', on); });
   var m = meta(F.room);
-  el('pimgbox').style.background = m.tint; el('pimg').src = roomThumb(F.room); el('pname').textContent = F.room;
+  el('pname').textContent = F.room;
+  if (F.v3d !== F.room) {
+    F.v3d = F.room; stop3d();
+    var pv = el('pview'); pv.style.background = m.tint; pv.querySelector('.hint').style.color = m.color;
+    el('pimg').src = roomImg(F.room); start3d(F.room, { host: 'pview' });
+  }
   var ends = ''; for (var t = F.start + 15; t <= 22 * 60; t += 15) ends += '<option value="' + t + '">' + fromMin(t) + ' น.</option>';
   el('fen').innerHTML = ends; if (F.end <= F.start) F.end = F.start + 60 > 22 * 60 ? 22 * 60 : F.start + 60; el('fen').value = F.end;
   el('fdatetxt').textContent = longDate(F.date) + ' · ' + fromMin(F.start) + '–' + fromMin(F.end) + ' น. (' + dur(F.end - F.start) + ')';
