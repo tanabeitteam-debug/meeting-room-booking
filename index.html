@@ -207,21 +207,22 @@ textarea.f{height:4.75rem;padding-top:0.75rem;resize:none;line-height:1.5}
 .board-head h2{font-size:1.25rem;font-weight:600}
 .board-head span{font-size:0.8125rem;color:var(--muted)}
 .tline{--lab:18.5rem;--pr:2.125rem;--th:5.25rem;--rowh:clamp(4.125rem,calc((100vh - 20.875rem)/var(--n,5)),6.75rem)}
-.tline.cal{--th:4.5rem;--rowh:clamp(3.75rem,calc((100vh - 26.625rem)/var(--n,5)),5.75rem)}
+.tline.cal{--th:4.5rem;--rowh:clamp(4.125rem,calc((100vh - 26.625rem)/var(--n,5)),5.75rem)}
 .tl-hours{position:relative;height:3.375rem;margin-left:var(--lab);margin-right:var(--pr);font-variant-numeric:tabular-nums}
 .tl-hours span{position:absolute;bottom:0.5625rem;transform:translateX(-50%);font-size:0.78125rem;color:var(--muted);white-space:nowrap}
 .tl-nowlab{position:absolute;top:2px;transform:translateX(-50%);background:#C92F36;color:#fff;font-size:0.75rem;font-weight:600;line-height:1;padding:0.3125rem 0.5rem;border-radius:62.4375rem;z-index:2;white-space:nowrap}
 .tl-nowlab::after{content:'';position:absolute;left:50%;top:100%;width:2px;margin-left:-1px;height:2rem;background:#C92F36}
 .tl-row{display:flex;align-items:stretch;height:var(--rowh);padding-right:var(--pr);box-shadow:inset 0 1px 0 var(--line)}
-.tl-room{width:var(--lab);flex-shrink:0;display:flex;align-items:center;gap:0.875rem;padding:0.5rem 0.75rem 0.5rem 1.875rem;background:none;border:none;text-align:left;cursor:pointer;color:var(--ink);min-width:0}
+.tl-room{width:var(--lab);flex-shrink:0;display:flex;align-items:center;gap:0.875rem;padding:0.3125rem 0.75rem 0.3125rem 1.875rem;background:none;border:none;text-align:left;cursor:pointer;color:var(--ink);min-width:0}
 .tl-thumb{position:relative;height:100%;max-height:var(--th);aspect-ratio:5/4;border-radius:0.875rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
-.tl-thumb::after{content:'ดู 3D';position:absolute;left:0.375rem;bottom:0.375rem;background:#fff;color:var(--primary);font-size:0.6875rem;font-weight:600;line-height:1;padding:0.25rem 0.4375rem;border-radius:62.4375rem;opacity:0;transition:opacity .15s;box-shadow:0 2px 0.375rem rgba(27,24,48,.15)}
+.tl-thumb::after{content:'ดูห้อง';position:absolute;left:0.375rem;bottom:0.375rem;background:#fff;color:var(--primary);font-size:0.6875rem;font-weight:600;line-height:1;padding:0.25rem 0.4375rem;border-radius:62.4375rem;opacity:0;transition:opacity .15s;box-shadow:0 2px 0.375rem rgba(27,24,48,.15)}
 .tl-room:hover .tl-thumb::after,.tl-room:focus-visible .tl-thumb::after{opacity:1}
 .tl-thumb img{width:100%;height:100%;object-fit:contain;transition:transform .2s ease}
 .tl-room:hover .tl-thumb img,.tl-room:focus-visible .tl-thumb img{transform:scale(1.14)}
 .tl-room:focus-visible{outline:2px solid var(--primary);outline-offset:-0.25rem;border-radius:1rem}
-.tl-meta{display:flex;flex-direction:column;gap:0.25rem;min-width:0}
-.tl-meta b{font-family:var(--display);font-size:0.96875rem;font-weight:600;white-space:nowrap}
+.tl-meta{display:flex;flex-direction:column;gap:0.1875rem;min-width:0}
+.tl-meta b.long{font-size:0.84375rem}
+.tl-meta b{font-family:var(--display);font-size:0.96875rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .tl-room:hover .tl-meta b{color:var(--primary)}
 .st{display:flex;align-items:center;gap:0.375rem;font-size:0.78125rem;font-weight:500;white-space:nowrap}
 .st i{width:0.5rem;height:0.5rem;border-radius:50%;flex-shrink:0}
@@ -260,6 +261,22 @@ textarea.f{height:4.75rem;padding-top:0.75rem;resize:none;line-height:1.5}
 .suser span{font-size:0.75rem;color:var(--muted)}
 .suser .linkbtn{text-align:left;padding:0.375rem 0 0;font-size:0.8125rem}
 .roomscreen{background:#fff}
+.ph img{object-fit:cover!important}
+.rimg.ph{padding:0}
+.pimg.ph,.mini.ph,.ti.ph{overflow:hidden}
+.pimg.ph img,.mini.ph img{width:100%!important;height:100%!important}
+.thead .ti.ph{border-radius:0.875rem}
+.vph{position:absolute;inset:0;touch-action:pan-y}
+.vph img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none}
+.varrow{position:absolute;top:50%;transform:translateY(-50%);width:2.75rem;height:2.75rem;border-radius:50%;border:none;background:rgba(255,255,255,.92);box-shadow:0 0.25rem 0.75rem rgba(27,24,48,.2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.varrow.prev{left:0.875rem}.varrow.next{right:0.875rem}.varrow.next svg{transform:scaleX(-1)}
+.vdots{position:absolute;left:50%;bottom:2.375rem;transform:translateX(-50%);display:flex;gap:0.4375rem;padding:0.4375rem 0.625rem;border-radius:62rem;background:rgba(27,24,48,.5)}
+.vdots button{width:0.5rem;height:0.5rem;border-radius:50%;border:none;padding:0;background:rgba(255,255,255,.55);cursor:pointer}
+.vdots button.on{background:#fff}
+.vseg{display:flex;background:#fff;border-radius:62rem;padding:0.1875rem;box-shadow:0 0.25rem 0.75rem rgba(27,24,48,.14)}
+.vseg button{border:none;background:none;height:2.125rem;padding:0 0.875rem;border-radius:62rem;font-size:0.875rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.vseg button.on{background:var(--primary);color:#fff}
+.vseg button:focus-visible,.varrow:focus-visible,.vdots button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .lroom{margin:0}
 @media (min-width:1024px){
   html,body{background:var(--ground)}
@@ -287,6 +304,7 @@ textarea.f{height:4.75rem;padding-top:0.75rem;resize:none;line-height:1.5}
   .roomscreen{background:var(--ground)}
   .roomgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.5rem;padding:1.75rem 2.25rem;max-width:82.5rem;margin:0 auto;align-items:start}
   .viewer{height:min(38.75rem,calc(100vh - 3.5rem));border-radius:1.5rem;position:sticky;top:1.75rem}
+  .vdots{bottom:1.125rem}
   .sheet{margin-top:0;border-radius:1.5rem;min-height:0;padding:1.75rem}
   .bar.fixw{position:static;left:auto;transform:none;width:auto;max-width:none;box-shadow:none;background:transparent;padding:0.375rem 0 0}
   .appbar.narrow{max-width:50.25rem;padding-left:0.75rem;padding-right:0.75rem}
@@ -305,7 +323,6 @@ textarea.f{height:4.75rem;padding-top:0.75rem;resize:none;line-height:1.5}
   .lsub{margin:0.5rem 0 0;font-size:1rem;color:#CFC8F7}
   .lstage{flex:1;min-height:0;max-height:37.5rem;margin:auto 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));row-gap:0.75rem}
   .lroom{grid-column:span 2;display:flex;flex-direction:column;align-items:center;min-height:0;font-size:0.8125rem;font-weight:500;color:#DCD5FF}
-  .lroom:nth-child(4){grid-column:2/span 2}
   .lroom img{flex:1;min-height:0;width:100%;max-width:15.625rem;object-fit:contain;filter:drop-shadow(0 1.125rem 1rem rgba(12,4,64,.5))}
   .lsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;counter-reset:st}
   .lsteps li{counter-increment:st;display:flex;gap:0.75rem;align-items:flex-start;font-size:0.875rem;line-height:1.55;color:#E7E2FF}
@@ -327,7 +344,7 @@ textarea.f{height:4.75rem;padding-top:0.75rem;resize:none;line-height:1.5}
 }
 @media (min-width:1024px) and (prefers-reduced-motion:no-preference){
   .lroom{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
-  .lroom:nth-child(2){animation-delay:.06s}.lroom:nth-child(3){animation-delay:.12s}.lroom:nth-child(4){animation-delay:.18s}.lroom:nth-child(5){animation-delay:.24s}
+  .lroom:nth-child(2){animation-delay:.06s}.lroom:nth-child(3){animation-delay:.12s}.lroom:nth-child(4){animation-delay:.18s}.lroom:nth-child(5){animation-delay:.24s}.lroom:nth-child(6){animation-delay:.3s}
   @keyframes rise{from{opacity:0;transform:translateY(1.375rem)}to{opacity:1;transform:none}}
 }
 
@@ -342,15 +359,19 @@ textarea.f{height:4.75rem;padding-top:0.75rem;resize:none;line-height:1.5}
 /* ====================== ตั้งค่า ====================== */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzTaGyGR-uBFKKe3uzu3ADbX2mGXKu8N5ATZYLObmGfdo7VsqENEaUbDg_OLXJHuK7J/exec';
 
-var ROOM_META = {
-  'Conference 1': { color: '#6D4AFF', tint: '#EEEAFE', slug: 'conference-1' },
-  'Conference 2': { color: '#2F6FED', tint: '#E6EEFC', slug: 'conference-2' },
-  'Meeting Room': { color: '#0E9384', tint: '#E1F3F0', slug: 'meeting-room' },
-  'Guest 1': { color: '#D98A1F', tint: '#FBF0DD', slug: 'guest-1' },
-  'Guest 2': { color: '#3F8F5A', tint: '#E4F1E8', slug: 'guest-2' }
+var ROOM_META = {   // photos = จำนวนรูปจริง (ไฟล์ photo-<slug>-1..n.jpg, รูปย่อ thumb-<slug>.jpg)
+  'Conference 1': { color: '#6D4AFF', tint: '#EEEAFE', slug: 'conference-1', photos: 4 },
+  'Conference 2': { color: '#2F6FED', tint: '#E6EEFC', slug: 'conference-2', photos: 4 },
+  'Meeting Room': { color: '#0E9384', tint: '#E1F3F0', slug: 'meeting-room', photos: 2 },
+  'Guest 1': { color: '#D98A1F', tint: '#FBF0DD', slug: 'guest-1', photos: 4 },
+  'Guest 2': { color: '#3F8F5A', tint: '#E4F1E8', slug: 'guest-2', photos: 3 },
+  'New Production Meeting Room': { color: '#C2337B', tint: '#FAE6F0', slug: 'new-production', photos: 1 }
 };
 function meta(name) { return ROOM_META[name] || { color: '#5234D6', tint: '#EEEAFE', slug: '' }; }
-function roomImg(name) { var m = meta(name); return m.slug ? m.slug + '.svg' : 'icon-192.png'; }
+function roomImg(name) { var m = meta(name); return m.slug ? m.slug + '.svg' : 'icon-192.png'; }   // ภาพวาด 3D
+function hasPhoto(name) { var m = meta(name); return !!(m.slug && m.photos); }
+function roomThumb(name) { return hasPhoto(name) ? 'thumb-' + meta(name).slug + '.jpg' : roomImg(name); }   // รูปจริง (ถ้ามี)
+function ph(name) { return hasPhoto(name) ? ' ph' : ''; }
 
 /* ====================== วันเวลา (เวลาไทย) ====================== */
 var DAY_S = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
@@ -541,8 +562,8 @@ function timeline(d, now, cls) {
       sub = st.busy ? '<span class="st busy"><i></i>' + (dateOf(st.until) === d ? 'ใช้อยู่ถึง ' + hm(st.until) + ' น.' : 'ใช้อยู่ทั้งวัน') + '</span>'
         : '<span class="st free"><i></i>' + (st.next ? 'ว่างถึง ' + hm(st.next.start) + ' น.' : (n ? 'ว่างตอนนี้' : 'ว่างทั้งวัน')) + '</span>';
     } else sub = n ? '<span class="st some"><i></i>จองแล้ว ' + n + ' รายการ</span>' : '<span class="st free"><i></i>ว่างทั้งวัน</span>';
-    return '<div class="tl-row"><button class="tl-room" onclick="go(\'#/room/' + encodeURIComponent(r.name) + '\')" title="ดูห้อง ' + esc(r.name) + ' แบบ 3D">' +
-      '<span class="tl-thumb" style="background:' + m.tint + '"><img src="' + roomImg(r.name) + '" alt=""></span><span class="tl-meta"><b>' + esc(r.name) + '</b>' + sub + '</span></button>' +
+    return '<div class="tl-row"><button class="tl-room" onclick="go(\'#/room/' + encodeURIComponent(r.name) + '\')" title="ดูรูปห้อง ' + esc(r.name) + '">' +
+      '<span class="tl-thumb' + ph(r.name) + '" style="background:' + m.tint + '"><img src="' + roomThumb(r.name) + '" alt=""></span><span class="tl-meta"><b' + (r.name.length > 18 ? ' class="long"' : '') + '>' + esc(r.name) + '</b>' + sub + '</span></button>' +
       '<div class="tl-track" data-room="' + esc(r.name) + '" data-date="' + d + '">' + grid + shade + bars + nl + '</div></div>';
   }).join('');
   return '<div class="tline' + (cls ? ' ' + cls : '') + '" style="--n:' + Math.max(S.rooms.length, 1) + '"><div class="tl-hours">' + hours + '</div>' + rows + '</div>';
@@ -662,7 +683,7 @@ function viewHome() {
     var chip = x.s.busy ? '<span class="chip busy">ใช้งานอยู่</span>' : '<span class="chip free">ว่าง</span>';
     var sub = x.s.busy ? 'ถึง ' + hm(x.s.until) + ' น. · ' + esc(x.s.cur.name) : (x.s.next ? 'จองถัดไป ' + hm(x.s.next.start) + ' น.' : 'ว่างทั้งวัน');
     return '<button class="rcard" onclick="go(\'#/room/' + encodeURIComponent(x.r.name) + '\')" aria-label="ห้อง ' + esc(x.r.name) + '">' +
-      '<div class="rimg" style="background:' + m.tint + '"><img src="' + roomImg(x.r.name) + '" alt=""></div>' +
+      '<div class="rimg' + ph(x.r.name) + '" style="background:' + m.tint + '"><img src="' + roomThumb(x.r.name) + '" alt=""></div>' +
       '<div class="rbody"><div class="rrow"><span class="rname">' + esc(x.r.name) + '</span>' + chip + '</div><span class="sub">' + sub + '</span></div></button>';
   }).join('');
   var head = free === S.rooms.length ? 'ตอนนี้ว่างทุกห้อง' : (free ? 'ตอนนี้ว่าง ' + free + ' ห้อง' : 'ตอนนี้ทุกห้องมีคนใช้อยู่');
@@ -674,7 +695,7 @@ function viewHome() {
     '<span class="pill" style="background:transparent;padding-left:0.25rem">' + esc(S.me ? S.me.name : '') + '</span></div></header>' +
     '<header class="dhead dkf"><div><div class="dh-date">' + longDate(today) + '</div><h1>' + head + (free && free < S.rooms.length ? '<small>จาก ' + S.rooms.length + ' ห้อง</small>' : '') + '</h1></div>' +
     '<div class="dh-r"><span class="dh-clock"><b>' + hm(now) + '</b> น.</span><button class="btn ghost sm js-refresh">' + IC.refresh2 + 'อัปเดต</button></div></header>' +
-    '<section class="board dk" aria-label="ตารางห้องวันนี้"><div class="board-head"><h2>ตารางห้องวันนี้</h2><span>คลิกช่องว่างเพื่อจองเวลานั้น คลิกรูปห้องเพื่อดูห้องแบบ 3D</span></div>' + timeline(today, now) + '</section>' +
+    '<section class="board dk" aria-label="ตารางห้องวันนี้"><div class="board-head"><h2>ตารางห้องวันนี้</h2><span>คลิกช่องว่างเพื่อจองเวลานั้น คลิกรูปห้องเพื่อดูรูปจริงและแบบ 3D</span></div>' + timeline(today, now) + '</section>' +
     '<div class="mob"><div class="sec"><h1 style="font-size:1.125rem;font-weight:600">ห้องประชุม</h1><span class="muted">เลื่อนดูทั้ง ' + S.rooms.length + ' ห้อง →</span></div>' +
     '<div class="carousel">' + cards + '</div></div>' +
     '<section><div class="sec"><h2>การจองวันนี้</h2><button class="linkbtn" onclick="go(\'#/calendar\')">ดูปฏิทิน</button></div>' +
@@ -693,6 +714,8 @@ function viewRoom(name) {
   var room = S.rooms.filter(function (r) { return r.name === name; })[0];
   if (!room) return go('#/');
   var m = meta(name), now = nowStr(), today = dateOf(now), s = roomStatus(name, now);
+  var nph = hasPhoto(name) ? m.photos : 0, dots = '';
+  for (var di = 1; di <= nph; di++) dots += '<button data-i="' + di + '" aria-label="รูปที่ ' + di + '"></button>';
   var mine = S.bookings.filter(function (b) { return b.room === name; });
   var todayList = mine.filter(function (b) { return dateOf(b.start) <= today && dateOf(b.end) >= today; });
   var upcoming = mine.filter(function (b) { return dateOf(b.start) > today && dateOf(b.start) <= addDays(today, 7); });
@@ -701,9 +724,14 @@ function viewRoom(name) {
     return '<div class="oitem"><div class="time" style="width:4.875rem"><b>' + shortDate(dateOf(b.start)).replace(/ \d{4}$/, '') + '</b><span>' + hm(b.start) + '–' + hm(b.end) + '</span></div><div class="vline"></div><div class="ibody"><b style="font-size:0.9375rem">' + esc(b.objective || '-') + '</b><span class="sub">' + esc(b.name) + (b.dept ? ' · ' + esc(b.dept) : '') + '</span></div></div>';
   }).join('') : '<div class="sub">ยังไม่มีการจองใน 7 วันข้างหน้า</div>';
   el('app').innerHTML = '<div class="screen roomscreen">' + side('home') + '<div class="roomgrid">' +
-    '<div class="viewer" id="viewer" style="background:' + m.tint + '"><img class="fallback" id="fallback" src="' + roomImg(name) + '" alt="ภาพ 3D ห้อง ' + esc(name) + '">' +
+    '<div class="viewer" id="viewer" style="background:' + m.tint + '">' +
+    (nph ? '<div class="vph" id="vph"><img id="vphoto" alt="">' +
+      (nph > 1 ? '<button class="varrow prev" id="vprev" aria-label="รูปก่อนหน้า">' + IC.back + '</button><button class="varrow next" id="vnext" aria-label="รูปถัดไป">' + IC.back + '</button>' +
+        '<div class="vdots" id="vdots">' + dots + '</div>' : '') + '</div>' : '') +
+    '<img class="fallback' + (nph ? ' hidden' : '') + '" id="fallback" src="' + roomImg(name) + '" alt="ภาพ 3D ห้อง ' + esc(name) + '">' +
     '<span class="hint hidden" id="hint" style="color:' + m.color + '">' + IC.rotate + 'ลากเพื่อหมุนดูห้อง</span>' +
     '<div class="vtop"><button class="iconbtn whitebtn" onclick="history.length>1?history.back():go(\'#/\')" aria-label="ย้อนกลับ">' + IC.back + '</button>' +
+    (nph && MODELS[name] ? '<div class="vseg" role="group" aria-label="มุมมองห้อง"><button data-m="photo" class="on" aria-pressed="true">รูปจริง</button><button data-m="3d" aria-pressed="false">3D</button></div>' : '') +
     '<span class="statuspill" style="color:' + (s.busy ? 'var(--busy)' : 'var(--free)') + '"><span class="dot" style="background:' + (s.busy ? '#F08A24' : '#13A67A') + '"></span>' + (s.busy ? 'ใช้งานอยู่' : 'ว่างตอนนี้') + '</span></div></div>' +
     '<div class="sheet"><div><h1>' + esc(name) + '</h1><span class="sub">ห้องประชุม' + (room.detail && room.detail !== name ? ' · ' + esc(room.detail) : '') + ' <span class="sq" style="background:' + m.color + ';vertical-align:middle"></span></span></div>' +
     '<div class="stats"><div class="stat"><span>' + statTxt[0] + '</span><b>' + statTxt[1] + '</b></div><div class="stat"><span>จองแล้ววันนี้</span><b>' + todayList.length + ' รายการ</b></div></div>' +
@@ -712,7 +740,33 @@ function viewRoom(name) {
     '<div style="display:flex;flex-direction:column;gap:0.5rem"><h2 class="h2s">7 วันข้างหน้า</h2>' + up + '</div>' +
     '<div class="bar fixw"><button class="iconbtn" style="width:3.5rem;height:3.5rem;border-radius:1.125rem;border:1px solid #D9D5EA;background:#fff;color:#5234D6" aria-label="ดูในปฏิทิน" onclick="go(\'#/calendar\')">' + IC.cal + '</button>' +
     '<button class="btn primary" onclick="go(\'#/book?room=' + encodeURIComponent(name) + '\')">จองห้องนี้ ' + IC.arrow + '</button></div></div></div></div>';
-  start3d(name);
+  bindViewer(name, nph);
+}
+// รูปจริงเลื่อนดูได้ (ลูกศร จุด ปัดซ้ายขวา) และสลับเป็นห้อง 3D หมุนได้
+function bindViewer(name, n) {
+  var m = meta(name), host = el('viewer'), i = 1;
+  function show(k) {
+    i = (k - 1 + n) % n + 1;
+    var im = el('vphoto'); im.src = 'photo-' + m.slug + '-' + i + '.jpg'; im.alt = 'รูปห้อง ' + name + ' รูปที่ ' + i + ' จาก ' + n;
+    [].forEach.call(host.querySelectorAll('.vdots button'), function (d, j) { d.classList.toggle('on', j + 1 === i); });
+    if (n > 1) { var pre = new Image(); pre.src = 'photo-' + m.slug + '-' + (i % n + 1) + '.jpg'; }
+  }
+  function setMode(md) {
+    host.setAttribute('data-mode', md);
+    [].forEach.call(host.querySelectorAll('.vseg button'), function (b) { var on = b.getAttribute('data-m') === md; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    var box = el('vph');
+    if (md === '3d') { if (box) box.classList.add('hidden'); el('fallback').classList.remove('hidden'); start3d(name); }
+    else { stop3d(); var cv = host.querySelector('canvas'); if (cv) cv.remove(); el('fallback').classList.add('hidden'); el('hint').classList.add('hidden'); box.classList.remove('hidden'); }
+  }
+  if (!n) return setMode('3d');
+  show(1); setMode('photo');
+  if (el('vprev')) { el('vprev').onclick = function () { show(i - 1); }; el('vnext').onclick = function () { show(i + 1); }; }
+  if (el('vdots')) el('vdots').addEventListener('click', function (e) { var k = e.target.getAttribute('data-i'); if (k) show(+k); });
+  [].forEach.call(host.querySelectorAll('.vseg button'), function (b) { b.onclick = function () { setMode(b.getAttribute('data-m')); }; });
+  var x0 = null, box = el('vph');
+  box.addEventListener('pointerdown', function (e) { if (!e.target.closest('button')) x0 = e.clientX; });
+  box.addEventListener('pointerup', function (e) { if (x0 == null) return; var dx = e.clientX - x0; x0 = null; if (n > 1 && Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); });
+  box.addEventListener('pointercancel', function () { x0 = null; });
 }
 
 /* ---------- 3D ห้องหมุนได้ (three.js) ---------- */
@@ -740,11 +794,16 @@ var MODELS = {
   'Guest 2': { W: 8.0, D: 7.0, H: 4.0, floor: '#e3f0e6', wall: '#e9f4ec', rug: [1.4, 1.6, 6.8, 6.0, '#d2e7d8'], f: function (b) {
     b.chair(3.3, 2.25, '+y', '#2e3350'); b.chair(4.9, 2.25, '+y', '#2e3350'); b.chair(3.3, 5.45, '-y', '#2e3350'); b.chair(4.9, 5.45, '-y', '#2e3350');
     b.table(2.5, 2.95, 3.2, 1.8, '#d8b48c', '#8a6a4c', 1.45); b.plant(7.0, 0.8);
-    b.board('y0', 2.6, 5.4, 1.9, 3.5, '#ffffff'); b.win('x0', 1.4, 5.2, 1.6, 3.6); } }
+    b.board('y0', 2.6, 5.4, 1.9, 3.5, '#ffffff'); b.win('x0', 1.4, 5.2, 1.6, 3.6); } },
+  'New Production Meeting Room': { W: 9.0, D: 8, H: 4.2, floor: '#f8e9f0', wall: '#fcf4f8', rug: [1.5, 1.6, 7.7, 6.9, '#f3d6e4'], f: function (b) {
+    [3.9, 5.3].forEach(function (x) { b.chair(x, 2.3, '+y', '#c2337b'); b.chair(x, 6.2, '-y', '#c2337b'); });
+    [3.6, 4.9].forEach(function (y) { b.chair(2.3, y, '+x', '#c2337b'); b.chair(6.9, y, '-x', '#c2337b'); });
+    b.table(2.9, 2.9, 3.4, 2.7, '#f3e6d0', '#3a3d55', 1.45); b.plant(8.2, 0.8);
+    b.board('y0', 2.6, 6.6, 1.5, 3.8, '#ffffff'); b.win('x0', 2.2, 5.4, 1.6, 3.6); } }
 };
 function start3d(name) {
   var model = MODELS[name], host = el('viewer');
-  if (!model || !host) return;
+  if (!model || !host || host.getAttribute('data-mode') === 'photo' || host.querySelector('canvas')) return;
   if (!window.THREE) { setTimeout(function () { if (el('viewer') === host) start3d(name); }, 300); return; }
   var THREE = window.THREE, renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return; }
@@ -879,7 +938,7 @@ function refreshForm() {
   if (!el('chips')) return;
   [].forEach.call(document.querySelectorAll('.rchip'), function (c) { var on = c.getAttribute('data-room') === F.room; c.classList.toggle('on', on); c.setAttribute('aria-checked', on); });
   var m = meta(F.room);
-  el('pimgbox').style.background = m.tint; el('pimg').src = roomImg(F.room); el('pname').textContent = F.room;
+  el('pimgbox').style.background = m.tint; el('pimgbox').classList.toggle('ph', hasPhoto(F.room)); el('pimg').src = roomThumb(F.room); el('pname').textContent = F.room;
   var ends = ''; for (var t = F.start + 15; t <= 22 * 60; t += 15) ends += '<option value="' + t + '">' + fromMin(t) + ' น.</option>';
   el('fen').innerHTML = ends; if (F.end <= F.start) F.end = F.start + 60 > 22 * 60 ? 22 * 60 : F.start + 60; el('fen').value = F.end;
   el('fdatetxt').textContent = longDate(F.date) + ' · ' + fromMin(F.start) + '–' + fromMin(F.end) + ' น. (' + dur(F.end - F.start) + ')';
@@ -926,7 +985,7 @@ function viewDone() {
   el('app').innerHTML = '<div class="screen">' + side('') + '<div class="donewrap">' +
     '<div style="height:3.25rem;padding:0 0.5rem;display:flex;align-items:center"><button class="iconbtn" style="background:none" aria-label="ปิด กลับหน้าแรก" onclick="go(\'#/\')">' + IC.close + '</button></div>' +
     '<div class="done-head"><span class="ok">' + IC.checkBig + '</span><h1>จองสำเร็จแล้ว</h1><span class="sub" style="font-size:0.875rem">เลขที่การจอง ' + esc(b.id) + '</span></div>' +
-    '<div class="ticket"><div class="thead" style="background:' + m.tint + '"><div class="ti"><img src="' + roomImg(b.room) + '" alt=""></div><div><span class="sub" style="font-weight:600;color:' + m.color + '">ห้องประชุม</span><div style="font-size:1.375rem;font-weight:700;line-height:1.2">' + esc(b.room) + '</div></div></div>' +
+    '<div class="ticket"><div class="thead" style="background:' + m.tint + '"><div class="ti' + ph(b.room) + '"><img src="' + roomThumb(b.room) + '" alt=""></div><div><span class="sub" style="font-weight:600;color:' + m.color + '">ห้องประชุม</span><div style="font-size:1.375rem;font-weight:700;line-height:1.2">' + esc(b.room) + '</div></div></div>' +
     '<div class="tgrid"><div><span>วันที่</span><b>' + shortDate(dateOf(b.start)) + '</b></div><div><span>เวลา</span><b>' + timeRange(b) + '</b></div>' +
     '<div><span>ผู้จอง</span><b>' + esc(b.name) + '</b></div><div><span>ลูกค้า</span><b>' + esc(b.customer || '-') + '</b></div>' +
     '<div class="full"><span>วัตถุประสงค์</span><b>' + esc(b.objective) + '</b></div></div></div>' +
@@ -957,7 +1016,7 @@ function viewCalendar(sel) {
   var secs = S.rooms.map(function (r) {
     var m = meta(r.name);
     var list = S.bookings.filter(function (b) { return b.room === r.name && dateOf(b.start) <= sel && dateOf(b.end) >= sel; });
-    return '<section class="roomsec"><header><span class="mini" style="background:' + m.tint + '"><img src="' + roomImg(r.name) + '" alt=""></span><b>' + esc(r.name) + '</b>' +
+    return '<section class="roomsec"><header><span class="mini' + ph(r.name) + '" style="background:' + m.tint + '"><img src="' + roomThumb(r.name) + '" alt=""></span><b>' + esc(r.name) + '</b>' +
       '<button class="smallbtn" onclick="go(\'#/book?room=' + encodeURIComponent(r.name) + '&date=' + sel + '\')">จอง</button></header>' +
       (list.length ? list.map(function (b) { var past = b.end <= now; return '<div class="slot"' + (past ? ' style="opacity:.55"' : '') + '><b>' + hm(b.start) + '–' + hm(b.end) + '</b><span>' + esc(b.objective || '-') + ' <span class="muted">· ' + esc(b.name) + '</span></span></div>'; }).join('')
         : '<span class="chip free" style="align-self:flex-start">ว่างทั้งวัน</span>') + '</section>';
@@ -984,7 +1043,7 @@ function viewMine() {
     function card(b, canCancel) {
       var m = meta(b.room);
       var chip = b.status === 'cancelled' ? '<span class="chip cancel">ยกเลิกแล้ว</span>' : (b.end <= now ? '<span class="chip past">จบแล้ว</span>' : (b.start <= now ? '<span class="chip busy">กำลังประชุม</span>' : ''));
-      return '<div class="mcard"><div class="top"><span class="mini" style="background:' + m.tint + '"><img src="' + roomImg(b.room) + '" alt=""></span><div class="ibody"><div class="ititle"><b>' + esc(b.room) + '</b>' + chip + '</div>' +
+      return '<div class="mcard"><div class="top"><span class="mini' + ph(b.room) + '" style="background:' + m.tint + '"><img src="' + roomThumb(b.room) + '" alt=""></span><div class="ibody"><div class="ititle"><b>' + esc(b.room) + '</b>' + chip + '</div>' +
         '<span class="sub">' + shortDate(dateOf(b.start)) + ' · ' + timeRange(b) + '</span><span class="sub">' + esc(b.objective || '-') + ' · ' + esc(b.id) + '</span></div></div>' +
         (canCancel ? '<div class="acts"><button class="smallbtn" data-cancel="' + esc(b.id) + '">ยกเลิกการจอง</button></div>' : '') + '</div>';
     }
