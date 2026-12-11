@@ -167,6 +167,8 @@ textarea.f{height:4.75rem;padding-top:0.75rem;resize:none;line-height:1.5}
 .status .ic{width:2.5rem;height:2.5rem;border-radius:0.75rem;background:var(--soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .status b{font-size:0.9375rem;display:block}
 .status small{font-size:0.8125rem;color:var(--muted);line-height:1.45;display:block}
+.status .ic .spin{width:1.25rem;height:1.25rem;border-width:0.1875rem}
+.status.warn .ic{background:#FEF0C7;color:#B54708}
 /* calendar */
 .days{display:flex;gap:0.5rem;overflow-x:auto;padding:0.75rem 1.25rem;scrollbar-width:none;background:#fff}
 .days::-webkit-scrollbar{display:none}
@@ -606,7 +608,7 @@ function viewLogin() {
     if (!c) { el('lerr').textContent = 'กรุณากรอกรหัสพนักงาน'; return; }
     var btn = el('lgo'); btn.disabled = true; btn.textContent = 'กำลังเข้าใช้งาน…'; el('lerr').textContent = '';
     S.code = c; S.me = null;
-    api('bootstrap').then(function (j) { applyBoot(j); lastAct = Date.now(); toast('สวัสดี ' + j.me.name); go('#/'); },
+    api('bootstrap').then(function (j) { applyBoot(j); lastAct = Date.now(); toast('สวัสดี ' + j.me.name); go('#/'); pendingIds().forEach(function (id) { finalizeMail(id, true); }); },
       function (e) { S.code = ''; S.me = null; btn.disabled = false; btn.textContent = 'เข้าใช้งาน'; el('lerr').textContent = e.error || 'เข้าใช้งานไม่สำเร็จ'; });
   }
   el('lgo').onclick = submit;
@@ -654,7 +656,7 @@ function viewHome() {
     bt.onclick = function () { busy(true, 'กำลังอัปเดต…'); load().then(function () { busy(false); route(); }, function (e) { busy(false); toast(e.error); }); };
   });
   clearInterval(S.timer);
-  S.timer = setInterval(function () { if (!document.hidden && (location.hash === '#/' || location.hash === '')) load().then(function () { if (location.hash === '#/' || location.hash === '') viewHome(); }, function () {}); }, 90000);
+  S.timer = setInterval(function () { if (!document.hidden && (location.hash === '#/' || location.hash === '')) api('bootstrap', { sweep: 1 }).then(applyBoot).then(function () { if (location.hash === '#/' || location.hash === '') viewHome(); }, function () {}); }, 90000);
 }
 
 /* ====================== room ====================== */
@@ -1266,12 +1268,13 @@ function submitForm() {
   if (!F.objective) { el('ferr').textContent = 'กรุณากรอกวัตถุประสงค์'; el('fob').focus(); return; }
   if (clashes().length) { el('ferr').textContent = 'ห้องไม่ว่างในช่วงเวลานี้ กรุณาเลือกเวลาหรือห้องอื่น'; return; }
   el('ferr').textContent = '';
-  busy(true, 'กำลังจองห้อง และส่งอีเมลแจ้งฝ่ายบุคคล…');
-  api('create', { room: F.room, start: F.date + 'T' + fromMin(F.start), end: F.date + 'T' + fromMin(F.end), customer: F.customer, objective: F.objective })
+  busy(true, 'กำลังบันทึกการจอง…');
+  api('create', { room: F.room, start: F.date + 'T' + fromMin(F.start), end: F.date + 'T' + fromMin(F.end), customer: F.customer, objective: F.objective, async: 1 })
     .then(function (j) {
       S.last = j; busy(false);
       S.bookings.push(j.booking);
       go('#/done/' + encodeURIComponent(j.booking.id));
+      finalizeMail(j.booking.id);
       load().catch(function () {});
     }, function (e) {
       busy(false); el('ferr').textContent = e.error || 'จองไม่สำเร็จ';
@@ -1280,9 +1283,47 @@ function submitForm() {
 }
 
 /* ====================== success ====================== */
+// การจองบันทึกเสร็จก่อน แล้วค่อยสั่งทำป้าย PDF + ส่งอีเมลฝ่ายบุคคลเบื้องหลัง (ผู้จองไม่ต้องรอ)
+function mailStatus(st) {
+  var t = st === 'sent' ? ['ส่งอีเมลแจ้งฝ่ายบุคคลแล้ว', 'ฝ่ายบุคคลจะพิมพ์ป้ายติดหน้าห้องจากอีเมลเอง คุณไม่ต้องทำอะไรเพิ่ม']
+    : st === 'failed' ? ['บันทึกการจองแล้ว แต่ส่งอีเมลไม่สำเร็จ', 'กรุณาแจ้งฝ่าย IT หรือฝ่ายบุคคลว่ามีการจองนี้']
+    : st === 'retry' ? ['บันทึกการจองแล้ว แต่อีเมลยังไม่ออก', 'ระบบจะลองส่งให้อีกครั้งอัตโนมัติ ถ้าใกล้เวลาประชุมแล้ว แจ้งฝ่ายบุคคลโดยตรงได้เลย']
+    : ['กำลังส่งอีเมลแจ้งฝ่ายบุคคล…', 'การจองบันทึกเรียบร้อยแล้ว ออกจากหน้านี้ได้เลย ระบบจะส่งอีเมลให้เอง'];
+  var wait = st !== 'sent' && st !== 'failed' && st !== 'retry';
+  return '<div class="status' + (st === 'failed' || st === 'retry' ? ' warn' : '') + '" id="mailst" role="status"><span class="ic">' + (wait ? '<span class="spin" aria-hidden="true"></span>' : IC.mail) + '</span><div><b>' + t[0] + '</b><small>' + t[1] + '</small></div></div>';
+}
+function pendingIds(add, del) {
+  var a = [];
+  try { a = JSON.parse(localStorage.getItem('mrb.pending') || '[]') || []; } catch (e) {}
+  if (add && a.indexOf(add) < 0) a.push(add);
+  if (del) a = a.filter(function (x) { return x !== del; });
+  if (add || del) try { localStorage.setItem('mrb.pending', JSON.stringify(a.slice(-20))); } catch (e) {}
+  return a;
+}
+function finalizeMail(id, quiet) {
+  var tries = 0;
+  pendingIds(id);
+  (function run() {
+    api('finalize', { id: id }).then(function (j) {
+      var st = j.mail === 'working' ? 'pending' : j.mail === 'busy' ? 'retry' : j.mail;
+      if (st === 'sent' || st === 'failed') pendingIds(null, id);
+      if ((st === 'retry' || st === 'pending') && ++tries < 3) setTimeout(run, 20000);
+      if (!quiet) setMail(id, st);
+    }, function (e) {
+      if (e && e.code === 'BAD_CODE') return;
+      if (++tries < 3) setTimeout(run, 20000);
+      if (!quiet) setMail(id, 'retry');
+    });
+  })();
+}
+function setMail(id, st) {
+  if (!S.last || S.last.booking.id !== id) return;
+  S.last.mail = st;
+  var box = el('mailst'); if (box) box.outerHTML = mailStatus(st);
+}
 function viewDone() {
   var j = S.last; if (!j) return go('#/mine');
-  var b = j.booking, m = meta(b.room), ok = j.mail === 'sent';
+  var b = j.booking, m = meta(b.room);
   el('app').innerHTML = '<div class="screen">' + side('') + '<div class="donewrap">' +
     '<div style="height:3.25rem;padding:0 0.5rem;display:flex;align-items:center"><button class="iconbtn" style="background:none" aria-label="ปิด กลับหน้าแรก" onclick="go(\'#/\')">' + IC.close + '</button></div>' +
     '<div class="done-head"><span class="ok">' + IC.checkBig + '</span><h1>จองสำเร็จแล้ว</h1><span class="sub" style="font-size:0.875rem">เลขที่การจอง ' + esc(b.id) + '</span></div>' +
@@ -1290,8 +1331,7 @@ function viewDone() {
     '<div class="tgrid"><div><span>วันที่</span><b>' + shortDate(dateOf(b.start)) + '</b></div><div><span>เวลา</span><b>' + timeRange(b) + '</b></div>' +
     '<div><span>ผู้จอง</span><b>' + esc(b.name) + '</b></div><div><span>ลูกค้า</span><b>' + esc(b.customer || '-') + '</b></div>' +
     '<div class="full"><span>วัตถุประสงค์</span><b>' + esc(b.objective) + '</b></div></div></div>' +
-    '<div class="status"><span class="ic">' + IC.mail + '</span><div><b>' + (ok ? 'ส่งอีเมลแจ้งฝ่ายบุคคลแล้ว' : 'บันทึกการจองแล้ว แต่ส่งอีเมลไม่สำเร็จ') + '</b><small>' +
-    (ok ? 'ฝ่ายบุคคลจะพิมพ์ป้ายติดหน้าห้องจากอีเมลเอง คุณไม่ต้องทำอะไรเพิ่ม' : 'กรุณาแจ้งฝ่าย IT หรือฝ่ายบุคคลว่ามีการจองนี้') + '</small></div></div>' +
+    mailStatus(j.mail) +
     '<div class="bar col fixw" style="flex-direction:column;gap:0.375rem"><button class="btn primary" style="width:100%" onclick="go(\'#/\')">กลับหน้าแรก</button>' +
     '<button class="btn text" id="cx">ยกเลิกการจองนี้</button></div></div></div>';
   el('cx').onclick = function () { cancelBooking(b, function () { go('#/'); }); };
@@ -1302,7 +1342,8 @@ function cancelBooking(b, after) {
     busy(true, 'กำลังยกเลิก…');
     api('cancel', { id: b.id }).then(function (j) {
       busy(false); S.bookings = S.bookings.filter(function (x) { return x.id !== b.id; });
-      toast(j.mail === 'sent' ? 'ยกเลิกแล้ว และแจ้งฝ่ายบุคคลทางอีเมลแล้ว' : 'ยกเลิกแล้ว (ส่งอีเมลไม่สำเร็จ กรุณาแจ้งฝ่ายบุคคล)');
+      pendingIds(null, b.id);
+      toast(j.mail === 'sent' ? 'ยกเลิกแล้ว และแจ้งฝ่ายบุคคลทางอีเมลแล้ว' : j.mail === 'skipped' ? 'ยกเลิกการจองแล้ว' : 'ยกเลิกแล้ว (ส่งอีเมลไม่สำเร็จ กรุณาแจ้งฝ่ายบุคคล)');
       load().catch(function () {}); after && after();
     }, function (e) { busy(false); toast(e.error || 'ยกเลิกไม่สำเร็จ'); });
   });
