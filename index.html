@@ -233,6 +233,8 @@ textarea.f{height:4.75rem;padding-top:0.75rem;resize:none;line-height:1.5}
 .tl-bar.xxs{padding:0 0.1875rem}.tl-bar.xxs .bn{font-size:0.625rem;text-overflow:clip}.tl-bar.xxs .bt{font-size:0.5625rem}
 .tl-bar.past{opacity:.45}
 .tl-bar.mine{cursor:pointer}
+.tl-bar:focus-visible{outline:2px solid #fff;outline-offset:-4px;box-shadow:0 0 0 2px #1B1830}
+.loading .btn+.btn{margin-left:0.5rem}
 .tl-now{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#E5484D;z-index:2;pointer-events:none}
 .tl-ghost{position:absolute;top:0.375rem;bottom:0.375rem;border-radius:0.5rem;border:2px dashed var(--primary);background:rgba(82,52,214,.07);color:var(--primary);font-size:0.78125rem;font-weight:600;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;pointer-events:none;z-index:1}
 .tl-hint{font-size:0.8125rem;color:var(--muted);margin-top:0.25rem}
@@ -353,10 +355,27 @@ function timeRange(b) {
   if (dateOf(b.start) === dateOf(b.end)) return hm(b.start) + ' – ' + hm(b.end) + ' น.';
   return shortDate(dateOf(b.start)) + ' ' + hm(b.start) + ' – ' + shortDate(dateOf(b.end)) + ' ' + hm(b.end);
 }
-function overlap(a, s, e) { return a.start < e && a.end > s; }
+// เวลาที่เซิร์ฟเวอร์ส่งมาต้องเป็น 'YYYY-MM-DDTHH:MM' (เวลาไทย) ตรงกันทุกรายการ เพราะเทียบกันเป็นข้อความ
+// ถ้ามาในรูปแบบอื่น (มีวินาที / Z / +07:00) แปลงให้เป็นรูปแบบนี้ก่อนเก็บ
+function normT(s) {
+  s = String(s == null ? '' : s).replace(' ', 'T');
+  var m = s.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/);
+  if (!m) return s;
+  if (!m[2]) return m[1];
+  var t = Date.parse(s); if (isNaN(t)) return m[1];
+  var d = new Date(t + 7 * 3600000);
+  return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+}
+function normB(b) { b.start = normT(b.start); b.end = normT(b.end); return b; }
+// เก็บเฉพาะการจองที่ยังใช้งาน (ตัดรายการที่ยกเลิกแล้ว) พร้อมแปลงเวลา
+function liveBookings(list) { return (list || []).filter(function (b) { return b && b.status !== 'cancelled'; }).map(normB); }
+function overlap(a, s, e) { return normT(a.start) < e && normT(a.end) > s; }
+function dec(v) { try { return decodeURIComponent(v); } catch (e) { return ''; } }
+function validDate(d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && addDays(d, 0) === d; }
+function grid15(v, lo, hi) { return Math.max(lo, Math.min(Math.round(+v / 15) * 15, hi)); }
 
 /* ====================== state + api ====================== */
-var S = { code: '', me: null, rooms: [], bookings: [], loadedFrom: '', loadedTo: '', last: null, three: null, timer: null };
+var S = { code: '', me: null, rooms: [], bookings: [], loadedFrom: '', loadedTo: '', last: null, three: null, timer: null, loaded: false, gen: 0, next: '' };
 // ไม่จำรหัสพนักงานไว้ในเครื่อง: ต้องใส่ใหม่ทุกครั้งที่เปิดหน้า (และล้างรหัสที่รุ่นก่อนเคยจำไว้)
 try { localStorage.removeItem('mrb.code'); localStorage.removeItem('mrb.me'); } catch (e) {}
 
@@ -375,6 +394,7 @@ function api(action, data) {
 function saveLogin(code, me) { S.code = code; S.me = me; }
 function logout(why) {
   S.code = ''; S.me = null; S.rooms = []; S.bookings = []; S.last = null;
+  S.loaded = false; S.gen++; S.next = ''; S.loadedFrom = ''; S.loadedTo = '';
   clearInterval(S.timer); hideTip(); busy(false);
   [].forEach.call(document.querySelectorAll('.modal'), function (m) { m.remove(); });
   if (why === 'idle') toast('ไม่ได้ใช้งานเกิน ' + Math.round(IDLE_MS / 60000) + ' นาที กรุณาใส่รหัสพนักงานอีกครั้ง', true);
@@ -389,16 +409,22 @@ var IDLE_MS = 10 * 60000, lastAct = Date.now();
 function idleCheck() { if (S.code && Date.now() - lastAct > IDLE_MS) logout('idle'); }
 setInterval(idleCheck, 15000);
 function applyBoot(j) {
-  S.me = j.me; S.rooms = j.rooms; S.bookings = j.bookings;
-  S.loadedFrom = addDays(dateOf(j.now), -1); S.loadedTo = addDays(dateOf(j.now), 62);
+  if (!S.code) return;   // ออกจากระบบไปแล้วระหว่างรอคำตอบ: ไม่เอาข้อมูลมาใส่
+  var now = normT(j.now);
+  S.me = j.me; S.rooms = j.rooms || []; S.bookings = liveBookings(j.bookings); S.loaded = true;
+  S.loadedFrom = addDays(dateOf(now), -1); S.loadedTo = addDays(dateOf(now), 62);
   saveLogin(S.code, j.me);
 }
-function load() { return api('bootstrap').then(applyBoot); }
-function ensureDay(d) {
-  if (d >= S.loadedFrom && d < S.loadedTo) return Promise.resolve();
-  return api('bookings', { from: addDays(d, -1) + 'T00:00', to: addDays(d, 2) + 'T00:00' }).then(function (j) {
-    var ids = {}; S.bookings.forEach(function (b) { ids[b.id] = 1; });
-    j.bookings.forEach(function (b) { if (!ids[b.id]) S.bookings.push(b); });
+// คำตอบที่มาถึงหลังออกจากระบบ/เปลี่ยนคน (S.gen เปลี่ยนไปแล้ว) ไม่นำมาใช้
+function load() { var g = S.gen; return api('bootstrap').then(function (j) { if (g === S.gen) applyBoot(j); return j; }); }
+// โหลดการจองของวันที่ d (ช่วง d-1 ถึง d+2) ถ้าอยู่นอกช่วงที่โหลดไว้ หรือสั่ง force
+// ข้อมูลช่วงนั้นถูกแทนที่ด้วยของสดจากเซิร์ฟเวอร์ (การจองที่ถูกยกเลิกจะหายไปด้วย)
+function ensureDay(d, force) {
+  if (!force && d >= S.loadedFrom && d < S.loadedTo) return Promise.resolve();
+  var from = addDays(d, -1) + 'T00:00', to = addDays(d, 2) + 'T00:00', g = S.gen;
+  return api('bookings', { from: from, to: to }).then(function (j) {
+    if (g !== S.gen) return;
+    S.bookings = S.bookings.filter(function (b) { return !(b.start < to && b.end > from); }).concat(liveBookings(j.bookings));
   });
 }
 function roomStatus(name, now) {
@@ -420,20 +446,24 @@ window.addEventListener('hashchange', route);
 function route() {
   stop3d();
   var h = location.hash || '#/';
-  if (!S.code) { if (h !== '#/login') { location.hash = '#/login'; return; } return viewLogin(); }
+  if (!S.code) {
+    if (h !== '#/login') { if (!S.next && /^#\/(book|room\/|calendar|mine)/.test(h)) S.next = h; location.hash = '#/login'; return; }   // จำลิงก์ที่เปิดมา แล้วพากลับหลัง login
+    return viewLogin();
+  }
   if (h === '#/login') { location.hash = '#/'; return; }
   var q = {}; var qi = h.indexOf('?');
-  if (qi > 0) { h.slice(qi + 1).split('&').forEach(function (kv) { var a = kv.split('='); q[decodeURIComponent(a[0])] = decodeURIComponent(a[1] || ''); }); h = h.slice(0, qi); }
+  if (qi > 0) { h.slice(qi + 1).split('&').forEach(function (kv) { var a = kv.split('='); q[dec(a[0])] = dec(a[1] || ''); }); h = h.slice(0, qi); }
   var parts = h.replace(/^#\//, '').split('/');
-  if (!S.rooms.length) {
+  if (!S.loaded) {
     el('app').innerHTML = '<div class="loading">กำลังโหลดข้อมูลห้อง…</div>';
     load().then(route, function (e) { if (!S.code) return route(); el('app').innerHTML = errBox(e.error); });
     return;
   }
+  if (!S.rooms.length) { el('app').innerHTML = noRoomBox(); return; }   // โหลดแล้วแต่ไม่มีห้องเลย: แจ้งแทนการวนโหลดซ้ำ
   window.scrollTo(0, 0);
-  if (parts[0] === 'room') return viewRoom(decodeURIComponent(parts[1] || ''));
+  if (parts[0] === 'room') return viewRoom(dec(parts[1] || ''));
   if (parts[0] === 'book') return viewForm(q);
-  if (parts[0] === 'done') return viewDone();
+  if (parts[0] === 'done') return viewDone(dec(parts[1] || ''));
   if (parts[0] === 'calendar') return viewCalendar(q.date);
   if (parts[0] === 'mine') return viewMine();
   return viewHome();
@@ -445,6 +475,9 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 function toast(msg, center) {
   var t = document.createElement('div'); t.className = 'toast' + (center ? ' center' : ''); t.setAttribute('role', 'status'); t.textContent = msg;
   document.body.appendChild(t); setTimeout(function () { t.remove(); }, center ? 7000 : 4200);
+}
+function noRoomBox() {
+  return '<div class="loading"><p>ยังไม่มีห้องประชุมในระบบ กรุณาแจ้งฝ่าย IT</p><button class="btn ghost" onclick="location.reload()">ลองใหม่</button><button class="btn ghost" onclick="logout()">ออกจากระบบ</button></div>';
 }
 function errBox(msg) {
   return '<div class="loading"><p>' + esc(msg || 'โหลดข้อมูลไม่สำเร็จ') + '</p><button class="btn ghost" onclick="location.reload()">ลองใหม่</button></div>';
@@ -489,15 +522,15 @@ function side(on) {
     '<div class="suser"><b>' + esc(S.me ? S.me.name : '') + '</b><span>' + esc(S.me ? (S.me.dept ? S.me.dept + ' · ' : '') + 'รหัส ' + S.me.code : '') + '</span>' +
     '<button class="linkbtn" onclick="logout()">ออกจากระบบ</button></div></aside>';
 }
-var TL0 = 7 * 60, TL1 = 20 * 60;
+var TL0 = 6 * 60, TL1 = 22 * 60;   // เท่ากับช่วงที่จองได้ (06:00-22:00)
 function pct(m) { return (m - TL0) / (TL1 - TL0) * 100; }
 // ชื่อแบบสั้นสำหรับแถบที่แคบมาก (ตัดคำนำหน้า K. / คุณ)
 function shortName(n) { return String(n || '').replace(/^\s*(K\s*[.,]\s*|คุณ\s*)/i, '') || n; }
 function timeline(d, now) {
   var hours = '', grid = '';
-  for (var h = 7; h <= 20; h++) {
+  for (var h = TL0 / 60; h <= TL1 / 60; h++) {
     hours += '<span' + (h % 2 ? ' class="alt"' : '') + ' style="left:' + pct(h * 60) + '%">' + pad(h) + ':00</span>';
-    if (h > 7 && h < 20) grid += '<i class="grid" style="left:' + pct(h * 60) + '%"></i>';
+    if (h > TL0 / 60 && h < TL1 / 60) grid += '<i class="grid" style="left:' + pct(h * 60) + '%"></i>';
   }
   var today = dateOf(now), nowM = d === today ? toMin(hm(now)) : -1, nowIn = nowM >= TL0 && nowM <= TL1;
   var shadeTo = d < today ? TL1 : (d === today ? Math.min(Math.max(nowM, TL0), TL1) : TL0);
@@ -508,7 +541,7 @@ function timeline(d, now) {
     S.bookings.filter(function (b) { return b.room === r.name && dateOf(b.start) <= d && dateOf(b.end) >= d; }).forEach(function (b) {
       var s = dateOf(b.start) < d ? 0 : toMin(hm(b.start)), e = dateOf(b.end) > d ? 1440 : toMin(hm(b.end));
       var a = Math.max(s, TL0), z = Math.min(e, TL1); if (z <= a) return;
-      bars += '<span class="tl-bar' + (b.end <= now ? ' past' : '') + (b.mine ? ' mine' : '') + '" data-id="' + esc(b.id) + '" style="left:' + pct(a) + '%;width:' + (pct(z) - pct(a)) + '%;--c:' + m.color + '"><b class="bn" data-n="' + esc(b.name) + '" data-s="' + esc(shortName(b.name)) + '">' + esc(b.name) + '</b><span class="bt">' + hm(b.start) + '<span class="te">–' + hm(b.end) + '</span></span></span>';
+      bars += '<span class="tl-bar' + (b.end <= now ? ' past' : '') + (b.mine ? ' mine' : '') + '" tabindex="0" role="button" aria-label="' + esc(r.name + ' ' + timeRange(b) + ' ' + (b.objective || '') + ' จองโดย ' + b.name) + '" data-id="' + esc(b.id) + '" style="left:' + pct(a) + '%;width:' + (pct(z) - pct(a)) + '%;--c:' + m.color + '"><b class="bn" data-n="' + esc(b.name) + '" data-s="' + esc(shortName(b.name)) + '">' + esc(b.name) + '</b><span class="bt">' + hm(b.start) + '<span class="te">–' + hm(b.end) + '</span></span></span>';
     });
     return '<div class="tl-row"><button class="tl-room" onclick="go(\'#/room/' + encodeURIComponent(r.name) + '\')"><span class="sq" style="background:' + m.color + '"></span>' + esc(r.name) + '</button>' +
       '<div class="tl-track" data-room="' + esc(r.name) + '" data-date="' + d + '">' + grid + shade + bars + nl + '</div></div>';
@@ -518,7 +551,7 @@ function timeline(d, now) {
 // ช่องเวลา (ทีละ 30 นาที) ตรงตำแหน่งเมาส์ ถ้าจองได้: ไม่ผ่านไปแล้ว ไม่ทับการจองอื่น และไม่ยาวเลยการจองถัดไป
 function slotAt(tr, clientX) {
   var rc = tr.getBoundingClientRect(), x = Math.min(Math.max((clientX - rc.left) / rc.width, 0), 0.9999);
-  var st = Math.floor((TL0 + x * (TL1 - TL0)) / 30) * 30, en = Math.min(st + 60, 22 * 60);
+  var st = Math.floor((TL0 + x * (TL1 - TL0)) / 30) * 30, en = Math.min(st + 60, TL1);
   var d = tr.getAttribute('data-date'), room = tr.getAttribute('data-room');
   var s = d + 'T' + fromMin(st), e = d + 'T' + fromMin(en);
   if (s < addMinutes(nowStr(), -30)) return null;
@@ -552,6 +585,16 @@ function bindTimeline() {
   hideTip();
   [].forEach.call(document.querySelectorAll('.tline'), function (tl) {
     tl.addEventListener('mouseover', function (e) { var bar = e.target.closest('.tl-bar'); if (bar) showTip(bar); });
+    // ใช้คีย์บอร์ดได้: Tab เลือกแถบ, Enter / Space เปิดรายละเอียด, Esc ปิด
+    tl.addEventListener('focusin', function (e) { var bar = e.target.closest && e.target.closest('.tl-bar'); if (bar) showTip(bar); });
+    tl.addEventListener('focusout', function (e) { if (e.target.closest && e.target.closest('.tl-bar')) hideTip(); });
+    tl.addEventListener('keydown', function (e) {
+      var bar = e.target.closest && e.target.closest('.tl-bar'); if (!bar) return;
+      if (e.key === 'Escape') { hideTip(); return; }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (bar.classList.contains('mine')) { hideTip(); go('#/mine'); } else { tipFor = null; showTip(bar); }
+    });
     tl.addEventListener('mouseout', function (e) {
       var bar = e.target.closest('.tl-bar'); if (!bar) return;
       if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.tl-bar') === bar) return;
@@ -608,7 +651,7 @@ function viewLogin() {
     if (!c) { el('lerr').textContent = 'กรุณากรอกรหัสพนักงาน'; return; }
     var btn = el('lgo'); btn.disabled = true; btn.textContent = 'กำลังเข้าใช้งาน…'; el('lerr').textContent = '';
     S.code = c; S.me = null;
-    api('bootstrap').then(function (j) { applyBoot(j); lastAct = Date.now(); toast('สวัสดี ' + j.me.name); go('#/'); pendingIds().forEach(function (id) { finalizeMail(id, true); }); },
+    api('bootstrap').then(function (j) { applyBoot(j); lastAct = Date.now(); toast('สวัสดี ' + j.me.name); var nx = S.next; S.next = ''; go(nx || '#/'); pendingIds().forEach(function (id) { finalizeMail(id, true); }); },
       function (e) { S.code = ''; S.me = null; btn.disabled = false; btn.textContent = 'เข้าใช้งาน'; el('lerr').textContent = e.error || 'เข้าใช้งานไม่สำเร็จ'; });
   }
   el('lgo').onclick = submit;
@@ -647,7 +690,7 @@ function viewHome() {
     '<span class="pill" style="background:transparent;padding-left:0.25rem">' + esc(S.me ? S.me.name : '') + '</span></div></header>' +
     '<div class="sec"><h1 style="font-size:1.125rem;font-weight:600">ห้องประชุม</h1><span class="muted mob">เลื่อนดูทั้ง ' + (S.rooms.length + soon.length) + ' ห้อง →</span><span class="muted dk">คลิกห้องเพื่อดูห้องแบบ 3D</span></div>' +
     '<div class="carousel">' + cards + '</div>' +
-    '<section class="dk"><div class="sec"><h2>ตารางห้องวันนี้</h2><span class="muted">07:00–20:00 น.</span></div><div class="tcard">' + timeline(today, now) + '</div></section>' +
+    '<section class="dk"><div class="sec"><h2>ตารางห้องวันนี้</h2><span class="muted">' + fromMin(TL0) + '–' + fromMin(TL1) + ' น.</span></div><div class="tcard">' + timeline(today, now) + '</div></section>' +
     '<section><div class="sec"><h2>การจองวันนี้</h2><button class="linkbtn" onclick="go(\'#/calendar\')">ดูปฏิทิน</button></div>' +
     '<div class="list todaygrid">' + (todays.length ? todays.map(function (b) { return bookingItem(b, now, true); }).join('') : '<div class="empty">วันนี้ยังไม่มีการจองห้อง</div>') + '</div></section></div>' +
     '<button class="fab fixw" onclick="go(\'#/book\')">' + IC.plus + 'จองห้อง</button>' + nav('home') + '</div>';
@@ -656,7 +699,12 @@ function viewHome() {
     bt.onclick = function () { busy(true, 'กำลังอัปเดต…'); load().then(function () { busy(false); route(); }, function (e) { busy(false); toast(e.error); }); };
   });
   clearInterval(S.timer);
-  S.timer = setInterval(function () { if (!document.hidden && (location.hash === '#/' || location.hash === '')) api('bootstrap', { sweep: 1 }).then(applyBoot).then(function () { if (location.hash === '#/' || location.hash === '') viewHome(); }, function () {}); }, 90000);
+  // รีเฟรชทุก 90 วินาที เฉพาะตอนเปิดหน้านี้อยู่และมีคนใช้ (ไม่ขยับเกิน 5 นาทีแล้วพัก) เพื่อไม่กินโควตา Apps Script
+  S.timer = setInterval(function () {
+    var home = function () { return location.hash === '#/' || location.hash === ''; }, g = S.gen;
+    if (document.hidden || !home() || Date.now() - lastAct > 5 * 60000) return;
+    api('bootstrap', { sweep: 1 }).then(function (j) { if (g !== S.gen) return; applyBoot(j); if (home()) viewHome(); }, function () {});
+  }, 90000);
 }
 
 /* ====================== room ====================== */
@@ -1195,36 +1243,47 @@ function viewForm(q) {
   var slot = defaultSlot();
   var freeRoom = S.rooms.filter(function (r) { return !roomStatus(r.name, nowStr()).busy; })[0];
   if (q.room && !S.rooms.some(function (r) { return r.name === q.room; })) q.room = '';
-  F = { room: q.room || (freeRoom || S.rooms[0]).name, date: q.date || slot.date, start: slot.start, end: slot.end, customer: '', objective: '' };
-  if (q.date && q.date !== slot.date) { F.start = 9 * 60; F.end = 10 * 60; }
-  if (q.start && !isNaN(+q.start)) { F.start = Math.max(6 * 60, Math.min(+q.start, 21 * 60 + 45)); F.end = Math.min(F.start + 60, 22 * 60); }
-  if (q.end && !isNaN(+q.end) && +q.end > F.start) F.end = Math.min(+q.end, 22 * 60);
+  // ค่าจากลิงก์ต้องผ่านการตรวจก่อนใช้: วันที่ต้องเป็น YYYY-MM-DD จริง (วันนี้ถึง 1 ปีข้างหน้า), เวลาปัดเป็นช่วง 15 นาทีและอยู่ใน 06:00-22:00
+  var today = dateOf(nowStr()), qd = validDate(q.date) && q.date >= today && q.date <= addDays(today, 366) ? q.date : '';
+  F = { room: q.room || (freeRoom || S.rooms[0]).name, date: qd || slot.date, start: slot.start, end: slot.end, customer: '', objective: '' };
+  if (qd && qd !== slot.date) { F.start = 9 * 60; F.end = 10 * 60; }
+  if (/^\d{1,4}$/.test(q.start || '')) { F.start = grid15(q.start, 6 * 60, 21 * 60 + 45); F.end = Math.min(F.start + 60, 22 * 60); }
+  if (/^\d{1,4}$/.test(q.end || '')) { var qe = grid15(q.end, 6 * 60 + 15, 22 * 60); if (qe > F.start) F.end = qe; }
   var times = []; for (var t = 6 * 60; t <= 22 * 60; t += 15) times.push(t);
   el('app').innerHTML = '<div class="screen">' + side('') +
     '<div class="appbar narrow"><button class="iconbtn" aria-label="ย้อนกลับ" onclick="history.length>1?history.back():go(\'#/\')">' + IC.back + '</button><h1>จองห้องประชุม</h1></div>' +
-    '<div class="formcard"><div class="fbody">' +
-    '<div class="who"><span class="ok">' + IC.check + '</span><div><b>' + esc(S.me.name) + (S.me.dept ? ' · ' + esc(S.me.dept) : '') + '</b><small>รหัส ' + esc(S.me.code) + ' · การจองนี้จะเป็นชื่อของคุณ</small></div><button onclick="logout()">ไม่ใช่ฉัน</button></div>' +
+    '<form class="formcard" id="bform" novalidate autocomplete="off"><div class="fbody">' +
+    '<div class="who"><span class="ok">' + IC.check + '</span><div><b>' + esc(S.me.name) + (S.me.dept ? ' · ' + esc(S.me.dept) : '') + '</b><small>รหัส ' + esc(S.me.code) + ' · การจองนี้จะเป็นชื่อของคุณ</small></div><button type="button" onclick="logout()">ไม่ใช่ฉัน</button></div>' +
     '<div><span class="lbl" id="rl">ห้องประชุม</span><div class="chips" role="radiogroup" aria-labelledby="rl" id="chips">' +
     S.rooms.map(function (r) { return '<button type="button" class="rchip" role="radio" data-room="' + esc(r.name) + '"><span class="sq" style="background:' + meta(r.name).color + '"></span>' + esc(r.name) + '</button>'; }).join('') +
     '</div><div class="preview3d"><div class="pview" id="pview"><img class="fallback" id="pimg" alt=""><span class="hint hidden">' + IC.rotate + 'ลากเพื่อหมุนดูห้อง</span></div>' +
     '<div class="pinfo"><b id="pname"></b><span class="avail" id="avail" role="status"></span></div></div></div>' +
-    '<div><label class="lbl" for="fdate">วันที่</label><input id="fdate" class="f" type="date" min="' + dateOf(nowStr()) + '">' +
+    '<div><label class="lbl" for="fdate">วันที่</label><input id="fdate" class="f" type="date" min="' + dateOf(nowStr()) + '" max="' + addDays(dateOf(nowStr()), 366) + '">' +
     '<div class="grid2"><div><label class="sublbl" for="fst">เวลาเริ่ม</label><select id="fst" class="f">' + times.slice(0, -1).map(function (t) { return '<option value="' + t + '">' + fromMin(t) + ' น.</option>'; }).join('') + '</select></div>' +
     '<div><label class="sublbl" for="fen">เวลาสิ้นสุด</label><select id="fen" class="f"></select></div></div>' +
-    '<div style="margin-top:0.625rem"><div class="tl" id="tl" aria-hidden="true"></div><div class="tlx"><span>07:00</span><span>10:00</span><span>13:00</span><span>16:00</span><span>19:00</span></div></div>' +
+    '<div style="margin-top:0.625rem"><div class="tl" id="tl" aria-hidden="true"></div><div class="tlx"><span>06:00</span><span>10:00</span><span>14:00</span><span>18:00</span><span>22:00</span></div></div>' +
     '<div class="sub" id="fdatetxt" style="margin-top:0.25rem"></div></div>' +
     '<div><label class="lbl" for="fcu">ลูกค้า / ผู้เข้าร่วม <span class="muted" style="font-weight:400">(ไม่บังคับ)</span></label><input id="fcu" class="f" maxlength="120" placeholder="เช่น ชื่อบริษัทลูกค้า หรือ แผนกที่เข้าร่วม"></div>' +
     '<div><label class="lbl" for="fob">วัตถุประสงค์</label><textarea id="fob" class="f" maxlength="300" placeholder="เช่น ประชุมประจำเดือน, Training"></textarea></div>' +
     '<div class="note"><span class="ic">' + IC.mail + '</span><span>กดยืนยันแล้ว ระบบจะส่งอีเมลแจ้งฝ่ายบุคคลให้เอง ไม่ต้องกรอกอีเมล</span></div>' +
     '<div id="ferr" class="err" role="alert"></div></div>' +
-    '<div class="bar fixw"><button class="btn ghost" style="width:6.875rem" onclick="history.length>1?history.back():go(\'#/\')">ยกเลิก</button><button class="btn primary" id="fgo">ยืนยันการจอง</button></div></div></div>';
+    '<div class="bar fixw"><button type="button" class="btn ghost" style="width:6.875rem" onclick="history.length>1?history.back():go(\'#/\')">ยกเลิก</button><button type="submit" class="btn primary" id="fgo">ยืนยันการจอง</button></div></form></div>';
   el('fdate').value = F.date; el('fst').value = F.start;
   el('chips').addEventListener('click', function (e) { var c = e.target.closest('.rchip'); if (c) { F.room = c.getAttribute('data-room'); refreshForm(); } });
-  el('fdate').addEventListener('change', function () { if (this.value) { F.date = this.value; ensureDay(F.date).then(refreshForm, function () { refreshForm(); }); refreshForm(); } });
+  // ปุ่มลูกศร / Home / End เลื่อนเลือกห้องได้ (เหมือนปุ่มเลือกแบบวิทยุ)
+  el('chips').addEventListener('keydown', function (e) {
+    var k = e.key, cs = [].slice.call(document.querySelectorAll('.rchip')), i = cs.indexOf(document.activeElement), n;
+    if (i < 0) return;
+    if (k === 'ArrowRight' || k === 'ArrowDown') n = (i + 1) % cs.length;
+    else if (k === 'ArrowLeft' || k === 'ArrowUp') n = (i + cs.length - 1) % cs.length;
+    else if (k === 'Home') n = 0; else if (k === 'End') n = cs.length - 1; else return;
+    e.preventDefault(); F.room = cs[n].getAttribute('data-room'); refreshForm(); cs[n].focus();
+  });
+  el('fdate').addEventListener('change', function () { if (validDate(this.value)) { F.date = this.value; ensureDay(F.date, true).then(refreshForm, function () { refreshForm(); }); refreshForm(); } });
   el('fst').addEventListener('change', function () { var len = F.end - F.start; F.start = +this.value; F.end = Math.min(F.start + Math.max(len, 15), 22 * 60); refreshForm(); });
   el('fen').addEventListener('change', function () { F.end = +this.value; refreshForm(); });
-  el('fgo').onclick = submitForm;
-  ensureDay(F.date).then(refreshForm, function () {});
+  el('bform').addEventListener('submit', function (e) { e.preventDefault(); submitForm(); });   // กด Enter ในช่องกรอกเพื่อยืนยันได้
+  ensureDay(F.date, true).then(refreshForm, function () {});   // เปิดฟอร์มทุกครั้งโหลดการจองของวันนั้นใหม่ เพื่อไม่ใช้ข้อมูลเก่า
   refreshForm();
   var sel = document.querySelector('.rchip.on'); if (sel) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
@@ -1234,7 +1293,7 @@ function clashes() {
 }
 function refreshForm() {
   if (!el('chips')) return;
-  [].forEach.call(document.querySelectorAll('.rchip'), function (c) { var on = c.getAttribute('data-room') === F.room; c.classList.toggle('on', on); c.setAttribute('aria-checked', on); });
+  [].forEach.call(document.querySelectorAll('.rchip'), function (c) { var on = c.getAttribute('data-room') === F.room; c.classList.toggle('on', on); c.setAttribute('aria-checked', on); c.tabIndex = on ? 0 : -1; });
   var m = meta(F.room);
   el('pname').textContent = F.room;
   if (F.v3d !== F.room) {
@@ -1245,13 +1304,13 @@ function refreshForm() {
   var ends = ''; for (var t = F.start + 15; t <= 22 * 60; t += 15) ends += '<option value="' + t + '">' + fromMin(t) + ' น.</option>';
   el('fen').innerHTML = ends; if (F.end <= F.start) F.end = F.start + 60 > 22 * 60 ? 22 * 60 : F.start + 60; el('fen').value = F.end;
   el('fdatetxt').textContent = longDate(F.date) + ' · ' + fromMin(F.start) + '–' + fromMin(F.end) + ' น. (' + dur(F.end - F.start) + ')';
-  var cl = clashes(), past = F.date + 'T' + fromMin(F.start) < addMinutes(nowStr(), -30);
+  var cl = clashes(), err = slotError(), past = !!err;
   var av = el('avail');
-  if (past) { av.className = 'avail no'; av.textContent = 'เวลานี้ผ่านไปแล้ว กรุณาเลือกเวลาใหม่'; }
+  if (past) { av.className = 'avail no'; av.textContent = err; }
   else if (cl.length) { av.className = 'avail no'; av.textContent = '✕ ชนกับการจองของ ' + cl[0].name + ' ' + hm(cl[0].start) + '–' + hm(cl[0].end) + ' น.'; }
   else { av.className = 'avail ok'; av.textContent = '✓ ห้องว่างในช่วงเวลาที่เลือก'; }
-  // timeline 07:00-20:00
-  var t0 = 7 * 60, t1 = 20 * 60, span = t1 - t0, html = '';
+  // timeline 06:00-22:00 (ช่วงเดียวกับที่จองได้)
+  var t0 = TL0, t1 = TL1, span = t1 - t0, html = '';
   S.bookings.filter(function (b) { return b.room === F.room && dateOf(b.start) <= F.date && dateOf(b.end) >= F.date; }).forEach(function (b) {
     var s = dateOf(b.start) < F.date ? 0 : toMin(hm(b.start)), e = dateOf(b.end) > F.date ? 1440 : toMin(hm(b.end));
     var a = Math.max(s, t0), z = Math.min(e, t1); if (z > a) html += '<span class="seg" style="left:' + ((a - t0) / span * 100) + '%;width:' + ((z - a) / span * 100) + '%"></span>';
@@ -1261,24 +1320,38 @@ function refreshForm() {
   el('tl').innerHTML = html;
   el('fgo').disabled = !!(cl.length || past);
 }
+// ตรวจช่วงเวลาที่เลือกก่อนแสดงผล/ก่อนส่งจอง (ฝั่ง server ตรวจซ้ำเสมอ) คืนข้อความ error หรือ '' ถ้าใช้ได้
+function slotError() {
+  var now = nowStr();
+  if (!validDate(F.date)) return 'กรุณาเลือกวันที่ให้ถูกต้อง';
+  if (F.start % 15 || F.end % 15 || F.start < 6 * 60 || F.end > 22 * 60) return 'กรุณาเลือกเวลาจากรายการ (06:00–22:00 น.)';
+  if (F.end <= F.start) return 'เวลาสิ้นสุดต้องอยู่หลังเวลาเริ่ม';
+  if (F.date + 'T' + fromMin(F.start) < addMinutes(now, -30)) return 'เวลานี้ผ่านไปแล้ว กรุณาเลือกเวลาใหม่';
+  if (F.date > addDays(dateOf(now), 366)) return 'จองล่วงหน้าได้ไม่เกิน 1 ปี';
+  return '';
+}
 function dur(m) { var h = Math.floor(m / 60), r = m % 60; return (h ? h + ' ชม.' : '') + (h && r ? ' ' : '') + (r ? r + ' นาที' : ''); }
 function addMinutes(s, n) { var p = dparts(dateOf(s)); var t = new Date(Date.UTC(p.y, p.m - 1, p.d, 0, toMin(hm(s)) + n)); return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()) + 'T' + pad(t.getUTCHours()) + ':' + pad(t.getUTCMinutes()); }
 function submitForm() {
+  if (F.sending) return;
   F.customer = el('fcu').value.trim(); F.objective = el('fob').value.trim();
+  var se = slotError(); if (se) { el('ferr').textContent = se; return; }
   if (!F.objective) { el('ferr').textContent = 'กรุณากรอกวัตถุประสงค์'; el('fob').focus(); return; }
   if (clashes().length) { el('ferr').textContent = 'ห้องไม่ว่างในช่วงเวลานี้ กรุณาเลือกเวลาหรือห้องอื่น'; return; }
-  el('ferr').textContent = '';
+  el('ferr').textContent = ''; F.sending = true;
   busy(true, 'กำลังบันทึกการจอง…');
   api('create', { room: F.room, start: F.date + 'T' + fromMin(F.start), end: F.date + 'T' + fromMin(F.end), customer: F.customer, objective: F.objective, async: 1 })
     .then(function (j) {
+      F.sending = false; normB(j.booking);
       S.last = j; busy(false);
       S.bookings.push(j.booking);
       go('#/done/' + encodeURIComponent(j.booking.id));
       finalizeMail(j.booking.id);
       load().catch(function () {});
     }, function (e) {
-      busy(false); el('ferr').textContent = e.error || 'จองไม่สำเร็จ';
-      if (e.code === 'CLASH') load().then(refreshForm, function () {});
+      F.sending = false; busy(false); if (el('ferr')) el('ferr').textContent = (e && e.error) || 'จองไม่สำเร็จ';
+      // ชนกับคนอื่น: โหลดข้อมูลใหม่ทั้งหมด รวมวันที่เลือก (ถ้าเป็นวันไกลกว่า 62 วัน ต้องโหลดแยก) แล้วอัปเดตฟอร์ม
+      if (e && e.code === 'CLASH') load().catch(function () {}).then(function () { return ensureDay(F.date, true); }).catch(function () {}).then(refreshForm);
     });
 }
 
@@ -1292,18 +1365,24 @@ function mailStatus(st) {
   var wait = st !== 'sent' && st !== 'failed' && st !== 'retry';
   return '<div class="status' + (st === 'failed' || st === 'retry' ? ' warn' : '') + '" id="mailst" role="status"><span class="ic">' + (wait ? '<span class="spin" aria-hidden="true"></span>' : IC.mail) + '</span><div><b>' + t[0] + '</b><small>' + t[1] + '</small></div></div>';
 }
+// คิวการจองที่ยังไม่ได้ส่งอีเมล เก็บ id คู่กับชื่อเจ้าของ (ไม่เก็บรหัสพนักงาน) และหมดอายุใน 24 ชั่วโมง
+// ใครล็อกอินจะทำต่อเฉพาะรายการของตัวเอง ไม่แตะรายการของคนก่อนหน้าบนเครื่องที่ใช้ร่วมกัน
+function pqRead() {
+  var a = []; try { a = JSON.parse(localStorage.getItem('mrb.pending') || '[]') || []; } catch (e) {}
+  return a.filter(function (x) { return x && typeof x === 'object' && x.id && x.owner && Date.now() - (x.t || 0) < 86400000; });
+}
 function pendingIds(add, del) {
-  var a = [];
-  try { a = JSON.parse(localStorage.getItem('mrb.pending') || '[]') || []; } catch (e) {}
-  if (add && a.indexOf(add) < 0) a.push(add);
-  if (del) a = a.filter(function (x) { return x !== del; });
-  if (add || del) try { localStorage.setItem('mrb.pending', JSON.stringify(a.slice(-20))); } catch (e) {}
-  return a;
+  var a = pqRead(), who = S.me ? S.me.name : '';
+  if (add && who && !a.some(function (x) { return x.id === add && x.owner === who; })) a.push({ id: add, owner: who, t: Date.now() });
+  if (del) a = a.filter(function (x) { return x.id !== del; });
+  if (add || del) try { if (a.length) localStorage.setItem('mrb.pending', JSON.stringify(a.slice(-20))); else localStorage.removeItem('mrb.pending'); } catch (e) {}
+  return a.filter(function (x) { return x.owner === who; }).map(function (x) { return x.id; });
 }
 function finalizeMail(id, quiet) {
-  var tries = 0;
+  var tries = 0, owner = S.me ? S.me.name : '';
   pendingIds(id);
   (function run() {
+    if (!S.code || !S.me || S.me.name !== owner) return;   // ออกจากระบบ/เปลี่ยนคนแล้ว: เลิกทำต่อ (เก็บไว้ในคิวของเจ้าของ)
     api('finalize', { id: id }).then(function (j) {
       var st = j.mail === 'working' ? 'pending' : j.mail === 'busy' ? 'retry' : j.mail;
       if (st === 'sent' || st === 'failed') pendingIds(null, id);
@@ -1311,7 +1390,8 @@ function finalizeMail(id, quiet) {
       if (!quiet) setMail(id, st);
     }, function (e) {
       if (e && e.code === 'BAD_CODE') return;
-      if (++tries < 3) setTimeout(run, 20000);
+      if (e && e.code === '') pendingIds(null, id);   // เซิร์ฟเวอร์ปฏิเสธถาวร (เช่น ไม่พบการจองนี้): เอาออกจากคิว ไม่ลองซ้ำ
+      else if (++tries < 3) setTimeout(run, 20000);
       if (!quiet) setMail(id, 'retry');
     });
   })();
@@ -1321,8 +1401,8 @@ function setMail(id, st) {
   S.last.mail = st;
   var box = el('mailst'); if (box) box.outerHTML = mailStatus(st);
 }
-function viewDone() {
-  var j = S.last; if (!j) return go('#/mine');
+function viewDone(id) {
+  var j = S.last; if (!j || (id && j.booking.id !== id)) return go('#/mine');
   var b = j.booking, m = meta(b.room);
   el('app').innerHTML = '<div class="screen">' + side('') + '<div class="donewrap">' +
     '<div style="height:3.25rem;padding:0 0.5rem;display:flex;align-items:center"><button class="iconbtn" style="background:none" aria-label="ปิด กลับหน้าแรก" onclick="go(\'#/\')">' + IC.close + '</button></div>' +
@@ -1377,6 +1457,7 @@ function viewMine() {
   el('app').innerHTML = '<div class="screen"><div class="appbar"><h1 style="padding-left:0.75rem">การจองของฉัน</h1></div><div class="loading">กำลังโหลด…</div>' + nav('mine') + '</div>';
   api('mine').then(function (j) {
     var now = nowStr();
+    j.bookings.forEach(normB);
     var up = j.bookings.filter(function (b) { return b.status === 'active' && b.end > now; });
     var past = j.bookings.filter(function (b) { return !(b.status === 'active' && b.end > now); }).reverse();
     function card(b, canCancel) {
