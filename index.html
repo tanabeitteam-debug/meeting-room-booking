@@ -319,6 +319,7 @@ var ROOM_META = {
   'Meeting Room': { color: '#0E9384', tint: '#E1F3F0', slug: 'meeting-room' },
   'Guest 1': { color: '#D98A1F', tint: '#FBF0DD', slug: 'guest-1' },
   'Guest 2': { color: '#3F8F5A', tint: '#E4F1E8', slug: 'guest-2' },
+  'Meeting Room 2F - Canteen': { color: '#5F7311', tint: '#EEF3D6', slug: 'canteen-2f' },
   'Production Meeting': { color: '#C2337B', tint: '#FAE6F0', slug: 'new-production', soon: true }
 };
 function meta(name) { return ROOM_META[name] || { color: '#5234D6', tint: '#EEEAFE', slug: '' }; }
@@ -833,6 +834,49 @@ var MODELS = {
     b.rtable(1.7, 1.6, 2.4, 0.95, { top: '#d6b383', leg: '#ccab7c', legs: 'panel' });
     b.chair(2.3, 1.18, 'S', 'mesh'); b.chair(3.5, 1.18, 'S', 'mesh'); b.chair(2.3, 2.97, 'N', 'mesh'); b.chair(3.5, 2.97, 'N', 'mesh'); b.chair(4.55, 2.07, 'W', 'mesh');
   } },
+  'Meeting Room 2F - Canteen': { W: 15.4, D: 8.4, H: 3.0, rot: 5.498, stand: [[1.7, 2.7, 'E']], cut: { y0: [[2.33, 4.46, 2.17]] }, floor: '#5b5e63', wall: '#e8dfca', f: function (b) {
+    var cl = '#8d7db0', cl2 = '#a696c9', lv = '#e9e0cb', ln = '#cbbfa2', Hh = 2.96, W = 15.4, D = 8.4;
+    // ผนัง: ด้านหนึ่งม่านพับสีครีม + ประตูกระจกคู่ใกล้หน้าห้อง อีกด้านม่านม่วง (หน้าต่าง) หน้าห้องและท้ายห้องม่านม่วง
+    b.panel('y0', 0, W, lv, { vstep: 0.3, line: ln, cut: [[2.33, 4.46, 2.17]] });
+    b.gdoor('y0', 2.4, 4.39);   // ประตูกระจกใสบานคู่ เห็นบันไดด้านนอก
+    var land = '#9fb2c6', tr = '#eceff2', ri = '#6f8197', sd = '#8497ac', rl = '#8e98a4';
+    b.out(2.33, -0.12, 0, 2.13, 0.12, 0.004, land);                  // พื้นหน้าประตู
+    b.out(0.4, -1.1, -0.16, 4.5, 0.98, 0.164, land);                  // ชานพักด้านนอก
+    for (var si = 0; si < 4; si++) b.out(1.2, -1.1 - 0.28 * (si + 1), -0.16, 2.0, 0.28, 0.17 * (si + 1) + 0.164, [sd, sd, tr, tr, ri, ri]);   // ขั้นบันได (ขึ้นไปทางนอกห้อง)
+    function guard(xa, ya, xb, yb) {   // ราวกันตก (เสา + ราวบน/ราวกลาง) ตามแนวแกน
+      var L = Math.sqrt((xb - xa) * (xb - xa) + (yb - ya) * (yb - ya)), n = Math.max(1, Math.round(L / 0.9)), i;
+      for (i = 0; i <= n; i++) b.out(xa + (xb - xa) * i / n - 0.02, ya + (yb - ya) * i / n - 0.02, 0, 0.04, 0.04, 0.9, rl);
+      [0.9, 0.5].forEach(function (z) {
+        if (xa === xb) b.out(xa - 0.02, Math.min(ya, yb), z - 0.02, 0.04, Math.abs(yb - ya), 0.04, rl);
+        else b.out(Math.min(xa, xb), ya - 0.02, z - 0.02, Math.abs(xb - xa), 0.04, 0.04, rl);
+      });
+    }
+    guard(0.4, -0.12, 0.4, -1.1); guard(4.9, -0.12, 4.9, -1.1); guard(0.4, -1.1, 1.2, -1.1); guard(3.2, -1.1, 4.9, -1.1);
+    b.curtain('y1', 0.04, W - 0.04, 0, Hh, cl, cl2);
+    b.curtain('x0', 0.04, D - 0.04, 0, Hh, cl, cl2);
+    b.panel('x1', 0, 4.6, lv, { vstep: 0.3, line: ln }); b.curtain('x1', 4.6, D - 0.04, 0, Hh, cl, cl2);
+    b.clock('y0', 8.8, 2.5, 0.03);
+    // หน้าห้อง: จอรับภาพ ตู้ขาววางโปรเจกเตอร์ (ตั้งกลางหน้าจอ) โพเดียม กระดานจับเวลา โต๊ะคลุมผ้าเขียว
+    b.flat('x0', 3.15, 5.85, 0.95, 2.65, '#16171b', 0.05, 0.2); b.flat('x0', 3.2, 5.8, 1.0, 2.6, '#f6f8fa', 0.055, 0.2);
+    b.flat('x0', 3.1, 5.9, 2.62, 2.76, '#c9ccd1', 0.12, 0.2);
+    b.box(1.85, 4.1, 0, 0.7, 0.8, 0.82, '#f1f0ec'); b.box(1.95, 4.25, 0.82, 0.45, 0.5, 0.14, '#f4f4f2'); b.box(1.9, 4.43, 0.86, 0.04, 0.16, 0.08, '#2a2b30');
+    b.lectern(2.1, 2.7, 'E');
+    b.box(1.0, 0.8, 0.9, 0.06, 1.3, 0.95, '#e6e8ec'); b.box(1.06, 0.86, 0.95, 0.02, 1.18, 0.85, '#bfe1f7');
+    [0.9, 1.9].forEach(function (y) { b.box(0.98, y, 0, 0.07, 0.06, 0.9, '#9aa0a8'); b.box(0.9, y - 0.2, 0, 0.2, 0.46, 0.03, '#6d737b'); });
+    b.rtable(0.35, 6.2, 0.7, 1.9, { legs: 'cloth', cloth: '#b8d633', band: '#b8d633', line: '#a3c029' });
+    b.chair(1.5, 6.65, 'W', 'banquet'); b.chair(1.5, 7.55, 'W', 'banquet');
+    // โต๊ะคลุมผ้า 3 แถว แถวละ 3 ตัว (ม่วง/พีช/ชมพู/ฟ้า) เก้าอี้ผ้าสีกรมท่า — ถอยหลังให้พื้นที่หน้าห้องกว้างขึ้น
+    var cols = ['#c5a3de', '#f2cba7', '#e8b3c6', '#bfd9ea'];
+    [5.6, 7.2, 8.8].forEach(function (x, r) {
+      [0.7, 3.35, 6.0].forEach(function (y, c) {
+        var cc = cols[(r + c * 2) % 4];
+        b.rtable(x, y, 0.6, 1.8, { legs: 'cloth', cloth: cc, band: cc, line: cc });
+        [0.3, 0.9, 1.5].forEach(function (d) { b.chair(x + 1.04, y + d, 'W', 'banquet'); });
+      });
+    });
+    // แถวเก้าอี้ผู้ชมด้านหลัง
+    [11.6, 12.5, 13.4, 14.3].forEach(function (x) { for (var i = 0; i < 8; i++) b.chair(x, 1.2 + i * 0.75, 'W', 'banquet', 1); });
+  } },
   'Production Meeting': { W: 5.6, D: 5.0, H: 2.8, rot: -0.785, stand: [[0.8, 3.55, 'E']], floor: '#a87c52', wall: '#f2f2ef', f: function (b) {
     b.planks(0.2, '#9a6f48'); b.skirt('#7a4a2e');
     b.flat('x0', 0, 5.0, 1.92, 2.2, '#f7f7f5', 0.36);
@@ -892,7 +936,11 @@ function buildRoom3d(THREE, model, opts) {
   ], WG = {};
   walls.forEach(function (w) {
     w.g = new THREE.Group(); w.g.userData.wall = 1; room.add(w.g); WG[w.id] = w.g;
-    var c = model.wall; box(w.b[0], w.b[1], w.b[2], w.b[3], w.b[4], w.b[5], [c, c, cap, c, c, c], w.g);
+    var c = model.wall, cuts = (model.cut && model.cut[w.id]) || [];
+    if (!cuts.length) { box(w.b[0], w.b[1], w.b[2], w.b[3], w.b[4], w.b[5], [c, c, cap, c, c, c], w.g); return; }
+    var ax = w.id[0] === 'y' ? 0 : 1, p = w.b[ax], end = p + w.b[ax + 3];   // เจาะช่องเปิดในผนัง (ประตูกระจกใส)
+    function seg(a, e, z1) { if (e - a < 1e-6) return; var bb = w.b.slice(); bb[ax] = a; bb[ax + 3] = e - a; bb[2] = z1; bb[5] = H - z1; box(bb[0], bb[1], bb[2], bb[3], bb[4], bb[5], [c, c, cap, c, c, c], w.g); }
+    cuts.forEach(function (k) { seg(p, k[0], 0); seg(k[0], k[1], k[2]); p = k[1]; }); seg(p, end, 0);
   });
   function len(w) { return w[0] === 'x' ? D : W; }
   function flat(w, a1, a2, z1, z2, c, th, off) {   // ของติดผนัง: a ตามแนวผนัง, th ความหนาที่ยื่นออก, off ระยะห่างจากผนัง
@@ -914,7 +962,8 @@ function buildRoom3d(THREE, model, opts) {
     office: { s: '#2c2d32', k: '#26272c', base: '#1b1c1f', top: 1.0 },
     leather: { s: '#2a2b30', k: '#232428', base: '#b9bdc4', top: 1.02 },
     mesh: { s: '#26272b', k: '#3a3c43', base: '#1b1c1f', top: 1.0, head: 1 },
-    navy: { s: '#2e3f6e', k: '#2e3f6e', base: '#1b1c1f', top: 0.96 }
+    navy: { s: '#2e3f6e', k: '#2e3f6e', base: '#1b1c1f', top: 0.96 },
+    banquet: { s: '#232a46', k: '#232a46', base: '#b9bdc4', top: 0.93, four: 1, noarm: 1 }
   };
   var b = {
     box: box, flat: flat,
@@ -923,9 +972,12 @@ function buildRoom3d(THREE, model, opts) {
     clock: function (w, a, z, off, rim) { disc(w, a, z, 0.17, rim || '#2f3036', 0.03, off); disc(w, a, z, 0.145, '#fbfbf8', 0.035, off); },
     skirt: function (c) { ['x0', 'y0', 'x1', 'y1'].forEach(function (w) { flat(w, 0, len(w), 0, 0.1, c, 0.015); }); },
     panel: function (w, a1, a2, c, o) {
-      o = o || {}; flat(w, a1, a2, 0, H, c, 0.02);
+      o = o || {}; var cut = o.cut || [];
+      if (!cut.length) flat(w, a1, a2, 0, H, c, 0.02);
+      else { var q = a1; cut.forEach(function (k) { if (k[0] > q) flat(w, q, k[0], 0, H, c, 0.02); flat(w, k[0], k[1], k[2], H, c, 0.02); q = k[1]; }); if (q < a2) flat(w, q, a2, 0, H, c, 0.02); }
+      function zlo(a) { for (var i = 0; i < cut.length; i++) if (a > cut[i][0] - 1e-6 && a < cut[i][1] + 1e-6) return cut[i][2]; return 0; }
       (o.hz || []).forEach(function (z) { flat(w, a1, a2, z - 0.006, z + 0.006, o.line, 0.024); });
-      if (o.vstep) for (var a = a1 + o.vstep; a < a2 - 0.05; a += o.vstep) flat(w, a - 0.006, a + 0.006, 0, H, o.line, 0.024);
+      if (o.vstep) for (var a = a1 + o.vstep; a < a2 - 0.05; a += o.vstep) flat(w, a - 0.006, a + 0.006, zlo(a), H, o.line, 0.024);
       (o.pil || []).forEach(function (a) { flat(w, a - 0.17, a + 0.17, 0, H, o.pc, 0.1); });
     },
     curtain: function (w, a1, a2, z1, z2, c1, c2) {
@@ -948,6 +1000,21 @@ function buildRoom3d(THREE, model, opts) {
       flat(w, a2 - 0.16, a2 - 0.07, 0.98, 1.04, '#d2d2d0', 0.11);
       if (o.exit) { flat(w, m - 0.17, m + 0.17, h + 0.16, h + 0.32, '#169a52', 0.08); flat(w, m - 0.12, m + 0.03, h + 0.2, h + 0.28, '#effff5', 0.085); }
     },
+    gdoor: function (w, a1, a2) {   // ประตูกระจกใสบานคู่ วงกบอลูมิเนียม ราวกลาง แผงล่างมีตาราง ฝังในช่องผนัง
+      var h = 2.1, m = (a1 + a2) / 2, f = '#c4c8cd', gl = '#d4eaf6/0.16', zm = 0.93, zt = 1.08;
+      flat(w, a1 - 0.07, a1, 0, h + 0.07, f, 0.12, -0.12); flat(w, a2, a2 + 0.07, 0, h + 0.07, f, 0.12, -0.12);
+      flat(w, a1 - 0.07, a2 + 0.07, h, h + 0.07, f, 0.12, -0.12); flat(w, a1, a2, 0, 0.02, '#9da3ab', 0.12, -0.12);
+      [[a1, m - 0.015], [m + 0.015, a2]].forEach(function (L) {
+        var l1 = L[0], l2 = L[1], i, s = (l2 - l1 - 0.14) / 3;
+        flat(w, l1, l1 + 0.07, 0, h, f, 0.05, -0.09); flat(w, l2 - 0.07, l2, 0, h, f, 0.05, -0.09);
+        flat(w, l1, l2, h - 0.07, h, f, 0.05, -0.09); flat(w, l1, l2, zm, zt, f, 0.05, -0.09); flat(w, l1, l2, 0, 0.12, f, 0.05, -0.09);
+        flat(w, l1 + 0.07, l2 - 0.07, zt, h - 0.07, gl, 0.02, -0.075); flat(w, l1 + 0.07, l2 - 0.07, 0.12, zm, gl, 0.02, -0.075);
+        for (i = 1; i < 3; i++) flat(w, l1 + 0.07 + i * s - 0.0125, l1 + 0.07 + i * s + 0.0125, 0.12, zm, f, 0.03, -0.085);
+        [0.12 + (zm - 0.12) / 3, 0.12 + (zm - 0.12) * 2 / 3].forEach(function (z) { flat(w, l1 + 0.07, l2 - 0.07, z - 0.0125, z + 0.0125, f, 0.03, -0.085); });
+      });
+      [m - 0.12, m + 0.09].forEach(function (a) { flat(w, a, a + 0.03, 0.7, 1.3, '#aeb4bc', 0.04, -0.02); });
+    },
+    out: function (x, y, z, dx, dy, dz, c) { return box(x, y, z, dx, dy, dz, c, WG.y0); },   // ของนอกผนัง y0 (ซ่อนพร้อมผนัง)
     pic: function (w, a1, a2, z1, z2, fc, ins, off) {
       off = off || 0; var m = Math.min(a2 - a1, z2 - z1) * 0.08, c = (a1 + a2) / 2, fw = (a2 - a1) * 0.2, hh = z2 - z1;
       flat(w, a1, a2, z1, z2, fc, 0.04, off); flat(w, a1 + m, a2 - m, z1 + m, z2 - m, ins[0], 0.045, off);
@@ -956,16 +1023,19 @@ function buildRoom3d(THREE, model, opts) {
     flowers2: function (w, a, z, off) { [[-0.05, 0], [0.05, 0.03], [0, 0.08]].forEach(function (p) { flat(w, a + p[0] - 0.035, a + p[0] + 0.035, z + p[1] - 0.035, z + p[1] + 0.035, '#d97a9a', 0.055, off); }); },
     ac: function (w, a1, a2, z) { flat(w, a1, a2, z, z + 0.3, '#f6f6f4', 0.22); flat(w, a1 + 0.05, a2 - 0.05, z + 0.04, z + 0.08, '#c5c7cb', 0.225); },
     board: function (w, a1, a2, z1, z2) { flat(w, a1, a2, z1, z2, '#b9bec6', 0.03); flat(w, a1 + 0.03, a2 - 0.03, z1 + 0.03, z2 - 0.03, '#fcfcfa', 0.035); flat(w, a1 + 0.1, a2 - 0.1, z1 - 0.04, z1, '#9aa0a8', 0.08); },
-    chair: function (cx, cy, face, st) {
+    chair: function (cx, cy, face, st, lap) {   // lap = 1: เก้าอี้ไม่มีโต๊ะ คนนั่งวางมือบนตัก
       var s = CHS[st] || CHS.exec, g = at(cx, cy, face);
-      seats.push({ x: cx, y: cy, face: face, ox: 0, oy: 0, z: 0.51 });
+      seats.push({ x: cx, y: cy, face: face, ox: 0, oy: 0, z: 0.51, lap: lap ? 1 : 0 });
+      if (s.four) { [-1, 1].forEach(function (dx) { [-1, 1].forEach(function (dy) { box(dx * 0.22 - 0.015, dy * 0.2 - 0.015, 0, 0.03, 0.03, 0.43, s.base, g); }); }); box(-0.22, -0.2, 0.2, 0.44, 0.02, 0.02, s.base, g); box(-0.22, 0.2, 0.2, 0.44, 0.02, 0.02, s.base, g); }
+      else {
       for (var i = 0; i < 5; i++) { var leg = turn(g, i * 72 + 18); box(-0.025, 0, 0.04, 0.05, 0.31, 0.035, s.base, leg); box(-0.025, 0.27, 0, 0.05, 0.05, 0.05, '#18191c', leg); }
       cyl(0, 0, 0.06, 0.028, 0.36, s.base, g, 8);
+      }
       box(-0.26, -0.23, 0.42, 0.52, 0.5, 0.09, s.s, g);
       var bk = new THREE.Group(); bk.position.set(0, 0.47, -0.27); bk.rotation.x = -0.13; g.add(bk);
       box(-0.25, -0.05, 0, 0.5, 0.09, s.top - 0.47, s.k, bk);
       if (s.head) box(-0.16, -0.06, s.top - 0.45, 0.32, 0.11, 0.17, s.s, bk);
-      [-1, 1].forEach(function (d) { box(d * 0.285 - 0.025, -0.14, 0.62, 0.05, 0.3, 0.035, '#1f2023', g); box(d * 0.285 - 0.015, -0.03, 0.5, 0.03, 0.04, 0.12, '#1f2023', g); });
+      if (!s.noarm) [-1, 1].forEach(function (d) { box(d * 0.285 - 0.025, -0.14, 0.62, 0.05, 0.3, 0.035, '#1f2023', g); box(d * 0.285 - 0.015, -0.03, 0.5, 0.03, 0.04, 0.12, '#1f2023', g); });
     },
     boat: function (x0, x1, yc, wm, we, e, top, base) {
       var L = x1 - x0, xc = (x0 + x1) / 2, pts = [], i, t, N = 28, A = 10;
