@@ -376,7 +376,7 @@ function validDate(d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.te
 function grid15(v, lo, hi) { return Math.max(lo, Math.min(Math.round(+v / 15) * 15, hi)); }
 
 /* ====================== state + api ====================== */
-var S = { code: '', me: null, rooms: [], bookings: [], loadedFrom: '', loadedTo: '', last: null, three: null, timer: null, loaded: false, gen: 0, next: '' };
+var S = { code: '', me: null, rooms: [], bookings: [], loadedFrom: '', loadedTo: '', last: null, three: null, timer: null, loaded: false, gen: 0, next: '', mine: null, loadedAt: 0 };
 // ไม่จำรหัสพนักงานไว้ในเครื่อง: ต้องใส่ใหม่ทุกครั้งที่เปิดหน้า (และล้างรหัสที่รุ่นก่อนเคยจำไว้)
 try { localStorage.removeItem('mrb.code'); localStorage.removeItem('mrb.me'); } catch (e) {}
 
@@ -395,7 +395,7 @@ function api(action, data) {
 function saveLogin(code, me) { S.code = code; S.me = me; }
 function logout(why) {
   S.code = ''; S.me = null; S.rooms = []; S.bookings = []; S.last = null;
-  S.loaded = false; S.gen++; S.next = ''; S.loadedFrom = ''; S.loadedTo = '';
+  S.loaded = false; S.gen++; S.next = ''; S.loadedFrom = ''; S.loadedTo = ''; S.mine = null; S.loadedAt = 0;
   clearInterval(S.timer); hideTip(); busy(false);
   [].forEach.call(document.querySelectorAll('.modal'), function (m) { m.remove(); });
   if (why === 'idle') toast('ไม่ได้ใช้งานเกิน ' + Math.round(IDLE_MS / 60000) + ' นาที กรุณาใส่รหัสพนักงานอีกครั้ง', true);
@@ -412,11 +412,17 @@ setInterval(idleCheck, 15000);
 function applyBoot(j) {
   if (!S.code) return;   // ออกจากระบบไปแล้วระหว่างรอคำตอบ: ไม่เอาข้อมูลมาใส่
   var now = normT(j.now);
-  S.me = j.me; S.rooms = j.rooms || []; S.bookings = liveBookings(j.bookings); S.loaded = true;
+  S.me = j.me; S.rooms = j.rooms || []; S.bookings = liveBookings(j.bookings); S.loaded = true; S.loadedAt = Date.now();
   S.loadedFrom = addDays(dateOf(now), -1); S.loadedTo = addDays(dateOf(now), 62);
   saveLogin(S.code, j.me);
 }
 // คำตอบที่มาถึงหลังออกจากระบบ/เปลี่ยนคน (S.gen เปลี่ยนไปแล้ว) ไม่นำมาใช้
+// "การจองของฉัน": โหลดไว้ล่วงหน้าหลังเข้าสู่ระบบ/หลังจอง/หลังยกเลิก เพื่อให้กดเมนูแล้วเห็นทันที ไม่ต้องรอหลังบ้านทุกครั้ง
+function fetchMine() {
+  var g = S.gen;
+  return api('mine').then(function (j) { if (g === S.gen) { j.bookings.forEach(normB); S.mine = j.bookings; } return j; });
+}
+function sortByStart(a) { return a.sort(function (x, y) { return x.start < y.start ? -1 : x.start > y.start ? 1 : 0; }); }
 function load() { var g = S.gen; return api('bootstrap').then(function (j) { if (g === S.gen) applyBoot(j); return j; }); }
 // โหลดการจองของวันที่ d (ช่วง d-1 ถึง d+2) ถ้าอยู่นอกช่วงที่โหลดไว้ หรือสั่ง force
 // ข้อมูลช่วงนั้นถูกแทนที่ด้วยของสดจากเซิร์ฟเวอร์ (การจองที่ถูกยกเลิกจะหายไปด้วย)
@@ -519,7 +525,7 @@ function side(on) {
   function it(k, h, icon, label) { return '<button class="sitem' + (on === k ? ' on' : '') + '" onclick="go(\'' + h + '\')"' + (on === k ? ' aria-current="page"' : '') + '>' + icon + '<span>' + label + '</span></button>'; }
   return '<aside class="side" aria-label="เมนู"><div class="sbrand"><img src="logo.png" alt="TANABE"><b>จองห้องประชุม</b></div>' +
     '<button class="btn primary sbook" onclick="go(\'#/book\')">' + IC.plus + 'จองห้องประชุม</button>' +
-    it('home', '#/', IC.home, 'หน้าแรก') + it('cal', '#/calendar', IC.cal, 'ปฏิทิน') + it('mine', '#/mine', IC.listI, 'การจองของฉัน') +
+    it('home', '#/', IC.home, 'หน้าแรก') + it('cal', '#/calendar', IC.cal, 'ปฏิทินห้องประชุม') + it('mine', '#/mine', IC.listI, 'การจองของฉัน') +
     '<div class="suser"><b>' + esc(S.me ? S.me.name : '') + '</b><span>' + esc(S.me ? (S.me.dept ? S.me.dept + ' · ' : '') + 'รหัส ' + S.me.code : '') + '</span>' +
     '<button class="linkbtn" onclick="logout()">ออกจากระบบ</button></div></aside>';
 }
@@ -652,11 +658,12 @@ function viewLogin() {
     if (!c) { el('lerr').textContent = 'กรุณากรอกรหัสพนักงาน'; return; }
     var btn = el('lgo'); btn.disabled = true; btn.textContent = 'กำลังเข้าใช้งาน…'; el('lerr').textContent = '';
     S.code = c; S.me = null;
-    api('bootstrap').then(function (j) { applyBoot(j); lastAct = Date.now(); toast('สวัสดี ' + j.me.name); var nx = S.next; S.next = ''; go(nx || '#/'); pendingIds().forEach(function (id) { finalizeMail(id, true); }); },
+    api('bootstrap').then(function (j) { applyBoot(j); lastAct = Date.now(); fetchMine().catch(function () {}); toast('สวัสดี ' + j.me.name); var nx = S.next; S.next = ''; go(nx || '#/'); pendingIds().forEach(function (id) { finalizeMail(id, true); }); },
       function (e) { S.code = ''; S.me = null; btn.disabled = false; btn.textContent = 'เข้าใช้งาน'; el('lerr').textContent = e.error || 'เข้าใช้งานไม่สำเร็จ'; });
   }
   el('lgo').onclick = submit;
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+  setTimeout(function () { Object.keys(ROOM_META).forEach(function (n) { if (ROOM_META[n].slug) (new Image()).src = roomImg(n); }); }, 600);
   inp.focus();
 }
 
@@ -1415,6 +1422,8 @@ function submitForm() {
       F.sending = false; normB(j.booking);
       S.last = j; busy(false);
       S.bookings.push(j.booking);
+      if (S.mine) { S.mine.push(j.booking); sortByStart(S.mine); }
+      fetchMine().catch(function () {});
       go('#/done/' + encodeURIComponent(j.booking.id));
       finalizeMail(j.booking.id);
       load().catch(function () {});
@@ -1494,7 +1503,9 @@ function cancelBooking(b, after) {
       busy(false); S.bookings = S.bookings.filter(function (x) { return x.id !== b.id; });
       pendingIds(null, b.id);
       toast(j.mail === 'sent' ? 'ยกเลิกแล้ว และแจ้งฝ่ายบุคคลทางอีเมลแล้ว' : j.mail === 'skipped' ? 'ยกเลิกการจองแล้ว' : 'ยกเลิกแล้ว (ส่งอีเมลไม่สำเร็จ กรุณาแจ้งฝ่ายบุคคล)');
+      if (S.mine) S.mine.forEach(function (x) { if (x.id === b.id) x.status = 'cancelled'; });
       load().catch(function () {}); after && after();
+      if (location.hash !== '#/mine') fetchMine().catch(function () {});
     }, function (e) { busy(false); toast(e.error || 'ยกเลิกไม่สำเร็จ'); });
   });
 }
@@ -1523,13 +1534,10 @@ function viewCalendar(sel) {
 }
 
 /* ====================== mine ====================== */
-function viewMine() {
-  el('app').innerHTML = '<div class="screen"><div class="appbar"><h1 style="padding-left:0.75rem">การจองของฉัน</h1></div><div class="loading">กำลังโหลด…</div>' + nav('mine') + '</div>';
-  api('mine').then(function (j) {
+function renderMine(list) {
     var now = nowStr();
-    j.bookings.forEach(normB);
-    var up = j.bookings.filter(function (b) { return b.status === 'active' && b.end > now; });
-    var past = j.bookings.filter(function (b) { return !(b.status === 'active' && b.end > now); }).reverse();
+    var up = list.filter(function (b) { return b.status === 'active' && b.end > now; });
+    var past = list.filter(function (b) { return !(b.status === 'active' && b.end > now); }).reverse();
     function card(b, canCancel) {
       var m = meta(b.room);
       var chip = b.status === 'cancelled' ? '<span class="chip cancel">ยกเลิกแล้ว</span>' : (b.end <= now ? '<span class="chip past">จบแล้ว</span>' : (b.start <= now ? '<span class="chip busy">กำลังประชุม</span>' : ''));
@@ -1540,16 +1548,28 @@ function viewMine() {
     var html = '<div class="wrap"><div class="sec"><h2>กำลังจะถึง</h2><span class="muted">' + up.length + ' รายการ</span></div><div class="list minegrid">' +
       (up.length ? up.map(function (b) { return card(b, true); }).join('') : '<div class="empty">ยังไม่มีการจองที่กำลังจะถึง<br><button class="btn primary" style="margin:0.75rem auto 0;height:2.875rem;font-size:0.9375rem" onclick="go(\'#/book\')">จองห้องประชุม</button></div>') + '</div>' +
       (past.length ? '<div class="sec"><h2>ย้อนหลัง 30 วัน</h2></div><div class="list minegrid">' + past.map(function (b) { return card(b, false); }).join('') + '</div>' : '') + '</div>';
-    var app = el('app'); var scr = app.querySelector('.screen');
-    scr.innerHTML = '<div class="appbar"><h1 style="padding-left:0.75rem">การจองของฉัน</h1></div>' + html + nav('mine');
+    el('app').innerHTML = '<div class="screen"><div class="appbar"><h1 style="padding-left:0.75rem">การจองของฉัน</h1></div>' + html + nav('mine') + '</div>';
+    var scr = el('app').querySelector('.screen');
     scr.addEventListener('click', function (e) {
       var id = e.target.getAttribute && e.target.getAttribute('data-cancel'); if (!id) return;
       var b = up.filter(function (x) { return x.id === id; })[0]; if (b) cancelBooking(b, function () { viewMine(); });
     });
-  }, function (e) { var l = document.querySelector('.loading'); if (l) l.outerHTML = errBox(e.error); });
 }
 
-document.addEventListener('visibilitychange', function () { if (!document.hidden) idleCheck(); if (!document.hidden && S.code && S.rooms.length && (location.hash === '#/' || !location.hash)) load().then(function () { if (location.hash === '#/' || !location.hash) viewHome(); }, function () {}); });
+function viewMine() {
+  var had = !!S.mine, before = had ? JSON.stringify(S.mine) : '';
+  if (had) renderMine(S.mine);
+  else el('app').innerHTML = '<div class="screen"><div class="appbar"><h1 style="padding-left:0.75rem">การจองของฉัน</h1></div><div class="loading">กำลังโหลด…</div>' + nav('mine') + '</div>';
+  fetchMine().then(function () {
+    if (!S.code || location.hash !== '#/mine' || !S.mine) return;
+    if (!had || JSON.stringify(S.mine) !== before) renderMine(S.mine);
+  }, function (e) {
+    if (had || location.hash !== '#/mine') return;
+    var l = document.querySelector('.loading'); if (l) l.outerHTML = errBox(e && e.error);
+  });
+}
+
+document.addEventListener('visibilitychange', function () { if (!document.hidden) idleCheck(); if (!document.hidden && S.code && S.rooms.length && (location.hash === '#/' || !location.hash) && Date.now() - S.loadedAt > 30000) load().then(function () { if (location.hash === '#/' || !location.hash) viewHome(); }, function () {}); });
 route();
 </script>
 </body>
